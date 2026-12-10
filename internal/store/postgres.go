@@ -409,3 +409,33 @@ func (p *Postgres) LoadAll(ctx context.Context) ([]SessionLog, error) {
 	}
 	return out, nil
 }
+
+// SaveLLM records a rule compiled by the AI fallback (first answer wins).
+func (p *Postgres) SaveLLM(text string, compiled json.RawMessage, model string) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if _, err := p.pool.Exec(ctx,
+		`INSERT INTO llm_cache (rule_text, compiled, model) VALUES ($1, $2, $3) ON CONFLICT (rule_text) DO NOTHING`,
+		text, string(compiled), model); err != nil {
+		log.Printf("store: save llm cache: %v", err)
+	}
+}
+
+// LoadLLM returns every rule compiled by the AI fallback, keyed by text.
+func (p *Postgres) LoadLLM(ctx context.Context) (map[string]json.RawMessage, error) {
+	rows, err := p.pool.Query(ctx, `SELECT rule_text, compiled FROM llm_cache`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]json.RawMessage{}
+	for rows.Next() {
+		var t string
+		var c []byte
+		if err := rows.Scan(&t, &c); err != nil {
+			return nil, err
+		}
+		out[t] = c
+	}
+	return out, rows.Err()
+}

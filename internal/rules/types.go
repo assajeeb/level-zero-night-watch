@@ -139,6 +139,8 @@ type CompiledRule struct {
 	// CompileError is set when the text could not be compiled; the rule is
 	// then skipped (Enabled=false).
 	CompileError string `json:"compile_error,omitempty"`
+	// Via is "fallback" when the rule was compiled by the AI fallback.
+	Via string `json:"via,omitempty"`
 }
 
 // RawRule / RawRuleset are what the grader sends (Rule Language §1.1).

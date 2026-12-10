@@ -2,6 +2,13 @@
 
 ## [0.4.0] - 2026-12-10 (final, before submission)
 
+### Added (AI fallback)
+- Optional AI fallback compiler (`internal/llm`, OpenRouter), asked only for enabled rule
+  texts the deterministic compiler rejects. Calls for one ruleset run concurrently with
+  a 4 s timeout; every answer is strictly validated against the keyword table; results
+  are cached per text in the `llm_cache` table (migration 000002); restore is cache-only,
+  so restarts are deterministic. Off unless `OPENROUTER_API_KEY` is set.
+
 ### Changed
 - A rule whose text cannot be compiled is skipped on its own; the ruleset still gets the
   ACK and its other rules go live. A 422 is kept only for unreadable ruleset JSON.

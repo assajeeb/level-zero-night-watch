@@ -52,6 +52,7 @@ in memory.
 | FRAUD verdict on a transfer whose hold is already resolved, or that was not a hold | No money effect, but the payee becomes `confirmed_fraud` (§10.4 "whatever you decided"). A verdict on a seq never processed (future, given up or invalid) does nothing. |
 | Facts | Every built-in fact and `f.*` read by an enabled rule of the live ruleset, matched or not and even after a stop, with null when missing. Never `event.*`, and never undefined names. |
 | A rule whose text cannot be compiled | Only that rule is skipped; the rest of the ruleset goes live and the answer is the ACK. §1.8 says the expected answer is always the ACK, so a 422 would fail that event and keep stale rules for every later event. A 422 is kept only for a ruleset whose JSON cannot be read at all. The failure is recorded in `rulesets.compiled_json` (`failed`, `compile_error`). |
+| AI fallback (spec allows "a hand-written parser, a local model or an AI API") | Off unless `OPENROUTER_API_KEY` is set. Asked **only** for enabled rule texts the deterministic compiler rejects, all of a ruleset at once, with a hard 4 s timeout; on any failure the rule is skipped as before. Every answer is validated (structure, operators, value types, decision and reason enums, facts only from the keyword table or `undefined:`). Results are cached per exact text in `llm_cache`, and restore runs cache-only, so a restart reproduces the same answers. The rule is marked `"via":"fallback"` in `rulesets.compiled_json`. |
 | Undefined facts or windows (risk score, failed logins in 50 minutes) | They compile to an `undefined:` fact that is always missing. They are never mapped to the nearest feature. |
 | "Including this one" not said for a feature pair | The variant that excludes the current event, e.g. `f.payers_60m` over `f.senders_to_cp_60m`. |
 
@@ -71,6 +72,9 @@ curl localhost:8080/health
 | `DATABASE_URL` | unset   | Postgres DSN. Optional. Unset means no persistence (NopSink).   |
 | `LISTEN_ADDR`  | unset   | Full listen address (e.g. `127.0.0.1:9470`); overrides `PORT`.   |
 | `SESSION_IDLE` | `6h`    | Forget a night after this long without requests.               |
+| `OPENROUTER_API_KEY` | unset | Enables the AI fallback compiler (see the ambiguity table). Never commit it. |
+| `LLM_MODEL`    | `deepseek/deepseek-v4.1-flash` | Model id for the fallback.                |
+| `LLM_TIMEOUT`  | `4s`    | Per-call timeout for the fallback (max 6s).                    |
 
 ## Tests
 

@@ -1,9 +1,11 @@
 package rules
 
 import (
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
+	"sync"
 
 	"golang.org/x/text/unicode/norm"
 )
@@ -302,10 +304,37 @@ func FactsRead(rules []CompiledRule) []string {
 // rules in force for every later event.
 func CompileRuleset(raw RawRuleset) (*Ruleset, error) {
 	rs := &Ruleset{Version: raw.Version, Default: raw.Default}
-	for _, r := range raw.Rules {
-		c, err := compileOne(r.Text)
-		cr := CompiledRule{ID: r.ID, Priority: r.Priority, Enabled: r.Enabled, Compiled: c}
-		if err != nil {
+	comps := make([]Compiled, len(raw.Rules))
+	errs := make([]error, len(raw.Rules))
+	var retry []int
+	for i, r := range raw.Rules {
+		comps[i], errs[i] = compileOne(r.Text)
+		if errs[i] != nil && r.Enabled {
+			retry = append(retry, i)
+		}
+	}
+	if fb := Fallback; fb != nil && len(retry) > 0 {
+		// Ask the fallback for every rejected rule at once, so a ruleset
+		// costs one round trip, not one per rule.
+		var wg sync.WaitGroup
+		for _, i := range retry {
+			wg.Add(1)
+			go func(i int) {
+				defer wg.Done()
+				defer func() { _ = recover() }()
+				if fc, ok := fb(raw.Rules[i].Text); ok && Validate(fc) == nil {
+					comps[i], errs[i] = fc, errFallback
+				}
+			}(i)
+		}
+		wg.Wait()
+	}
+	for i, r := range raw.Rules {
+		cr := CompiledRule{ID: r.ID, Priority: r.Priority, Enabled: r.Enabled, Compiled: comps[i]}
+		switch err := errs[i]; {
+		case err == errFallback:
+			cr.Via = "fallback"
+		case err != nil:
 			cr.Enabled = false
 			cr.Compiled = Compiled{When: Any(), Then: Then{Decision: Approve, Reason: "NONE"}}
 			cr.CompileError = err.Error()
@@ -328,6 +357,9 @@ func CompileRuleset(raw RawRuleset) (*Ruleset, error) {
 }
 
 // compileOne never lets a compiler panic escape.
+// errFallback marks a rule compiled by the fallback (not an error).
+var errFallback = errors.New("compiled by fallback")
+
 func compileOne(text string) (c Compiled, err error) {
 	defer func() {
 		if r := recover(); r != nil {

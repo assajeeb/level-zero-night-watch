@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/assajeeb/nightwatch/internal/api"
+	"github.com/assajeeb/nightwatch/internal/llm"
+	"github.com/assajeeb/nightwatch/internal/rules"
 	"github.com/assajeeb/nightwatch/internal/session"
 	"github.com/assajeeb/nightwatch/internal/store"
 )
@@ -37,6 +39,10 @@ func main() {
 		}
 	}
 	m := session.NewManager(sink)
+	fb := setupFallback(ctx, pg)
+	if fb != nil {
+		fb.SetOffline(true) // restore reproduces past answers from the cache only
+	}
 	if pg != nil {
 		lctx, cancel := context.WithTimeout(ctx, 60*time.Second)
 		logs, err := pg.LoadAll(lctx)
@@ -46,6 +52,9 @@ func main() {
 		} else {
 			m.Restore(logs)
 		}
+	}
+	if fb != nil {
+		fb.SetOffline(false)
 	}
 
 	// Nights are short; forget a night after SESSION_IDLE (default 6h) without requests.
@@ -85,4 +94,42 @@ func listenAddr(port string) string {
 		return a
 	}
 	return ":" + port
+}
+
+// setupFallback enables the AI fallback compiler when OPENROUTER_API_KEY is
+// set. It is asked only for rule texts the deterministic compiler rejects.
+func setupFallback(ctx context.Context, pg *store.Postgres) *llm.Client {
+	key := os.Getenv("OPENROUTER_API_KEY")
+	if key == "" {
+		log.Printf("AI fallback compiler: off")
+		return nil
+	}
+	model := os.Getenv("LLM_MODEL")
+	if model == "" {
+		model = "deepseek/deepseek-v4.1-flash"
+	}
+	url := os.Getenv("LLM_URL")
+	if url == "" {
+		url = "https://openrouter.ai/api/v1/chat/completions"
+	}
+	timeout := 4 * time.Second
+	if v, err := time.ParseDuration(os.Getenv("LLM_TIMEOUT")); err == nil && v > 0 && v <= 6*time.Second {
+		timeout = v
+	}
+	c := llm.New(key, model, url, timeout)
+	if pg != nil {
+		lctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+		cached, err := pg.LoadLLM(lctx)
+		cancel()
+		if err != nil {
+			log.Printf("AI fallback: load cache: %v", err)
+		}
+		c.Load(cached)
+		c.Persist = pg.SaveLLM
+		log.Printf("AI fallback compiler: on (%s, timeout %v, %d cached)", model, timeout, len(cached))
+	} else {
+		log.Printf("AI fallback compiler: on (%s, timeout %v, no persistence)", model, timeout)
+	}
+	rules.Fallback = c.Compile
+	return c
 }
