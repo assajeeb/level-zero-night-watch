@@ -11,7 +11,7 @@ EnvironmentFile=/opt/nightwatch/nightwatch.env
 ExecStart=/opt/nightwatch/bin/nightwatch
 Restart=always
 RestartSec=1
-# Never starve the other services on this host.
+# Resource caps: never starve anything else running on the host.
 MemoryMax=800M
 CPUQuota=150%
 LimitNOFILE=65535

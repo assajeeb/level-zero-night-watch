@@ -11,7 +11,7 @@
 - Replay harness (`cmd/replay`) and 18 synthetic nights with hand-computed answers.
   All 19 nights pass, Night 0 included.
 - `cmd/loadgen` load generator and an engine benchmark (~2.6 µs/event).
-- VPS deployment for a host (`deploy/vps`): a hardened systemd unit, a Caddy
+- VPS deployment without Docker (`deploy/vps`): a hardened systemd unit, a Caddy
   site with the `Server` header stripped, a localhost-only PostgreSQL 16, and
   deploy/uninstall scripts.
 

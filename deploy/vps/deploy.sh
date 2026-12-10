@@ -1,8 +1,8 @@
 #!/bin/sh
-# Build and roll out a new binary to the VPS (ssh host alias as $1, default <ssh-host>).
+# Build and roll out a new binary to the VPS: deploy.sh <ssh-host>
 # Sessions survive the restart: they are restored from Postgres on startup.
 set -eu
-HOST=${1:-<ssh-host>}
+HOST=${1:?usage: deploy.sh <ssh-host>}
 cd "$(dirname "$0")/../.."
 go test ./... >/dev/null
 GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /tmp/nightwatch-linux ./cmd/server
