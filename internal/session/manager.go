@@ -122,6 +122,10 @@ type stored struct {
 // submit places the event in its night's order and waits for its answer.
 func (s *Session) submit(p *Parsed) Reply {
 	s.mu.Lock()
+	if code := s.accountCheckLocked(p); code != "" {
+		s.mu.Unlock()
+		return errReply(400, code)
+	}
 	if st, ok := s.done[p.Seq]; ok {
 		s.mu.Unlock()
 		if st.hash != p.Hash {
@@ -252,4 +256,19 @@ func (s *Session) giveUpBelowLocked(upto int64) {
 		s.sink.Submit(store.Batch{SessionID: s.id, GiveUps: []store.GiveUpRec{{SessionID: s.id, Seq: s.next, ProcOrder: s.procOrder}}})
 		s.next++
 	}
+}
+
+// accountCheckLocked: a money event's account_id, and the counterparty of an
+// INTERNAL transfer, must be accounts of the night (400 UNKNOWN_ACCOUNT).
+func (s *Session) accountCheckLocked(p *Parsed) string {
+	if !IsMoney(p.Type) {
+		return ""
+	}
+	if a, _ := p.Raw["account_id"].(string); !s.accounts[a] {
+		return ErrUnknownAccount
+	}
+	if d := internalDest(p); p.Type == TTransfer && p.Raw["rail"] == "INTERNAL" && !s.accounts[d] {
+		return ErrUnknownAccount
+	}
+	return ""
 }
