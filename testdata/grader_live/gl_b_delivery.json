@@ -1,0 +1,1439 @@
+{
+ "night": "GL-B",
+ "_comment": "Delivery: ooo wave reversed, drop + gap timeout + STALE late copy, concurrent duplicate, dup with other received_at, PAYLOAD_MISMATCH, many invalid events at one seq then the valid one, ooo with drop where order decides funds, declined events count in history.",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-10",
+       "customer_id": "C-10",
+       "balance": 50000
+      },
+      {
+       "account_id": "A-11",
+       "customer_id": "C-11",
+       "balance": 9000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-VEL",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 2 or more, decline it as mule activity, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 2,
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "amount": 1000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49000,
+    "facts": {
+     "f.out_count_10m": 0
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 5,
+    "received_at": "2026-12-10T22:04:00+06:00",
+    "ts": "2026-12-10T22:04:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-5",
+     "bank": "Eastern Bank",
+     "name": "Payee X-5",
+     "first_seen": null
+    },
+    "amount": 1000
+   },
+   "wave": "ooo",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-VEL"
+    ],
+    "actions": [],
+    "balance_after": 48000,
+    "facts": {
+     "f.out_count_10m": 3
+    }
+   },
+   "block": 0
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 4,
+    "received_at": "2026-12-10T22:03:00+06:00",
+    "ts": "2026-12-10T22:03:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "amount": 1000,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "ooo",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-VEL"
+    ],
+    "actions": [],
+    "balance_after": 48000,
+    "facts": {
+     "f.out_count_10m": 2
+    }
+   },
+   "block": 0
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 3,
+    "received_at": "2026-12-10T22:02:00+06:00",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "amount": 1000,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "wave": "ooo",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 48000,
+    "facts": {
+     "f.out_count_10m": 1
+    }
+   },
+   "block": 0
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 6,
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "seq",
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   },
+   "drop": true,
+   "_note": "lost"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 7,
+    "received_at": "2026-12-10T22:20:00+06:00",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "amount": 2000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 46000,
+    "facts": {
+     "f.out_count_10m": 0
+    }
+   },
+   "_note": "waits gap timeout for 6"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 8,
+    "received_at": "2026-12-10T22:21:00+06:00",
+    "ts": "2026-12-10T22:21:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-5",
+     "bank": "Eastern Bank",
+     "name": "Payee X-5",
+     "first_seen": null
+    },
+    "amount": 3000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 43000,
+    "facts": {
+     "f.out_count_10m": 1
+    }
+   },
+   "concurrent_group": "c1"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 8,
+    "received_at": "2026-12-10T22:21:00+06:00",
+    "ts": "2026-12-10T22:21:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-5",
+     "bank": "Eastern Bank",
+     "name": "Payee X-5",
+     "first_seen": null
+    },
+    "amount": 3000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 43000,
+    "facts": {
+     "f.out_count_10m": 1
+    }
+   },
+   "concurrent_group": "c1"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 8,
+    "received_at": "2026-12-10T22:21:00+06:00",
+    "ts": "2026-12-10T22:21:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-5",
+     "bank": "Eastern Bank",
+     "name": "Payee X-5",
+     "first_seen": null
+    },
+    "amount": 3000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 43000,
+    "facts": {
+     "f.out_count_10m": 1
+    }
+   },
+   "concurrent_group": "c1"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 9,
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "amount": -5,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "_note": "negative amount"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 9,
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "amount": 0,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "_note": "zero amount"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 9,
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "amount": "500",
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "_note": "string amount"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 9,
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "amount": 10.5,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "_note": "fractional amount"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 9,
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "amount": 500
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "_note": "no biller_category"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 9,
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "BILL_PAY",
+    "customer": null,
+    "account_id": "A-10",
+    "amount": 500,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "_note": "customer null"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 9,
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "amount": 500,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "_note": "no received_at"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 9,
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "REFUND",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "amount": 500,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "UNKNOWN_TYPE"
+   },
+   "_note": "unknown type"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 9,
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10 22:22:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "amount": 500,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "_note": "malformed ts"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 9,
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-77",
+    "amount": 500,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "UNKNOWN_ACCOUNT"
+   },
+   "_note": "unknown account"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-NOSUCH",
+    "seq": 9,
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "amount": 500,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "UNKNOWN_SESSION"
+   },
+   "_note": "unknown session"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": "9",
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "amount": 500,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "_note": "string seq"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 9,
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "rail": "SWIFT",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-5",
+     "bank": "Eastern Bank",
+     "name": "Payee X-5",
+     "first_seen": null
+    },
+    "amount": 500
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "_note": "unknown rail"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 9,
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-5",
+     "bank": "Eastern Bank",
+     "name": "Payee X-5"
+    },
+    "amount": 500
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "_note": "first_seen key absent"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 9,
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "amount": 500,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "SWIPE"
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "_note": "bad entry_mode"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 9,
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 2,
+    "verdict": "MAYBE"
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "_note": "bad verdict"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 9,
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": "false"
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "_note": "string success"
+  },
+  {
+   "event": {
+    "seq": "raw"
+   },
+   "raw_body": "{\"session_id\": \"FABLE-GL-B\", \"seq\": 9,",
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "MALFORMED_JSON"
+   }
+  },
+  {
+   "event": {
+    "seq": "raw"
+   },
+   "raw_body": "[1,2,3]",
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "MALFORMED_JSON"
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 9,
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "amount": 500,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-VEL"
+    ],
+    "actions": [],
+    "balance_after": 43000,
+    "facts": {
+     "f.out_count_10m": 2
+    }
+   },
+   "_note": "valid seq 9 after all the invalid ones: 7 and 8 in window"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 2,
+    "received_at": "2026-12-10T22:09:41+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "amount": 1000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49000,
+    "facts": {
+     "f.out_count_10m": 0
+    }
+   },
+   "_note": "dup, other received_at"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 2,
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "amount": 1001,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 409,
+   "body": {
+    "error": "PAYLOAD_MISMATCH"
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 4,
+    "received_at": "2026-12-10T22:03:00+06:00",
+    "ts": "2026-12-10T22:03:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-10",
+    "amount": 1000,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-VEL"
+    ],
+    "actions": [],
+    "balance_after": 48000,
+    "facts": {
+     "f.out_count_10m": 2
+    }
+   },
+   "_note": "dup of declined"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 6,
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-10",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "seq",
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   },
+   "sleep_before_ms": 4500,
+   "_note": "late copy of dropped 6"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 10,
+    "received_at": "2026-12-10T22:40:00+06:00",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "type": "SALARY_CREDIT",
+    "customer": {
+     "id": "C-11",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Sylhet",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "source": "Byte Corp"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 10000
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 11,
+    "received_at": "2026-12-10T22:41:00+06:00",
+    "ts": "2026-12-10T22:41:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-11",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Sylhet",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "device_id": "D-9",
+    "geo": "Sylhet",
+    "success": true
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 12,
+    "received_at": "2026-12-10T22:41:30+06:00",
+    "ts": "2026-12-10T22:41:30+06:00",
+    "type": "SIM_SWAP",
+    "customer": {
+     "id": "C-11",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Sylhet",
+     "account_age_days": 900,
+     "last_active_days": 2
+    }
+   },
+   "wave": "ooo",
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   },
+   "drop": true,
+   "block": 1
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 14,
+    "received_at": "2026-12-10T22:43:00+06:00",
+    "ts": "2026-12-10T22:43:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-11",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Sylhet",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-11",
+    "amount": 7000,
+    "agent_id": "AG-1",
+    "geo": "Sylhet"
+   },
+   "wave": "ooo",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 6000
+   },
+   "block": 1,
+   "_note": "must be applied after 13"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 13,
+    "received_at": "2026-12-10T22:42:00+06:00",
+    "ts": "2026-12-10T22:42:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-11",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Sylhet",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-11",
+    "amount": 4000,
+    "agent_id": "AG-1",
+    "geo": "Sylhet"
+   },
+   "wave": "ooo",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 6000,
+    "facts": {
+     "f.out_count_10m": 0
+    }
+   },
+   "block": 1
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 15,
+    "received_at": "2026-12-10T22:44:00+06:00",
+    "ts": "2026-12-10T22:44:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-11",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Sylhet",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-11",
+    "rail": "NPSB",
+    "device_id": "D-9",
+    "geo": "Sylhet",
+    "counterparty": {
+     "account_id": "X-6",
+     "bank": "Eastern Bank",
+     "name": "Payee X-6",
+     "first_seen": null
+    },
+    "amount": 100
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-VEL"
+    ],
+    "actions": [],
+    "balance_after": 6000,
+    "facts": {
+     "f.out_count_10m": 2
+    }
+   },
+   "_note": "13 and insufficient-funds 14 both count in history"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 12,
+    "received_at": "2026-12-10T22:41:30+06:00",
+    "ts": "2026-12-10T22:41:30+06:00",
+    "type": "SIM_SWAP",
+    "customer": {
+     "id": "C-11",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Sylhet",
+     "account_age_days": 900,
+     "last_active_days": 2
+    }
+   },
+   "wave": "seq",
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   },
+   "sleep_before_ms": 4500
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 6,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-10",
+       "customer_id": "C-10",
+       "balance": 50000
+      },
+      {
+       "account_id": "A-11",
+       "customer_id": "C-11",
+       "balance": 9000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-VEL",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 2 or more, decline it as mule activity, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 409,
+   "body": {
+    "error": "PAYLOAD_MISMATCH"
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-10",
+       "customer_id": "C-10",
+       "balance": 50000
+      },
+      {
+       "account_id": "A-11",
+       "customer_id": "C-11",
+       "balance": 9000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-VEL",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 2 or more, decline it as mule activity, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_note": "dup SESSION_START"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 16,
+    "received_at": "2026-12-10T22:50:00+06:00",
+    "ts": "2026-12-10T22:50:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-B",
+    "seq": 16,
+    "received_at": "2026-12-10T22:50:00+06:00",
+    "ts": "2026-12-10T22:50:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

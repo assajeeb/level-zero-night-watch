@@ -1,0 +1,706 @@
+{
+ "night": "GL-C",
+ "_comment": "Rules: 3 rulesets with unusual-but-conventional wording; pct of monthly avg boundary, contains_any (Bangla/case), agents_90m incl. current and declined history, not(in) on txn.hour over midnight, undefined 45m window, disabled rule facts, geo_is_home missing on BILL_PAY, out_sum_30m_inc window edge, mins_since_fail floor.",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "FABLE-GL-C",
+    "seq": 1,
+    "received_at": "2026-12-10T23:30:00+06:00",
+    "ts": "2026-12-10T23:30:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T23:30:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 10,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-20",
+       "customer_id": "C-20",
+       "balance": 200000
+      },
+      {
+       "account_id": "A-21",
+       "customer_id": "C-21",
+       "balance": 50000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-A",
+        "priority": 10,
+        "enabled": true,
+        "text": "Hold it for the analysts as a social engineering scam whenever both of these are true: the customer is an elderly customer, and the memo contains any of these, ignoring case: \"বিকাশ\", \"Gift Card\". Keep checking the rest."
+       },
+       {
+        "id": "R-B",
+        "priority": 20,
+        "enabled": true,
+        "text": "When the amount, as a whole percentage of the customer's average monthly outgoing amount, is more than 150, decline it as a dormant reactivation, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-C",
+    "seq": 2,
+    "received_at": "2026-12-10T23:31:00+06:00",
+    "ts": "2026-12-10T23:31:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-20",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-C",
+    "seq": 3,
+    "received_at": "2026-12-10T23:40:00+06:00",
+    "ts": "2026-12-10T23:40:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-20",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-20",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee X-1",
+     "first_seen": null
+    },
+    "amount": 10000,
+    "memo": "pls send GIFT CARD now"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-A"
+    ],
+    "actions": [],
+    "balance_after": 190000,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 25
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-C",
+    "seq": 4,
+    "received_at": "2026-12-10T23:45:00+06:00",
+    "ts": "2026-12-10T23:45:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-20",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-20",
+    "amount": 60000,
+    "agent_id": "AG-1",
+    "geo": "Khulna",
+    "memo": null
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 130000,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 150
+    }
+   },
+   "_note": "exactly 150: not more than"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-C",
+    "seq": 5,
+    "received_at": "2026-12-10T23:50:00+06:00",
+    "ts": "2026-12-10T23:50:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-20",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-20",
+    "amount": 60400,
+    "agent_id": "AG-2",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "DORMANT_REACTIVATION"
+    ],
+    "matched_rules": [
+     "R-B"
+    ],
+    "actions": [],
+    "balance_after": 130000,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 151
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-C",
+    "seq": 6,
+    "received_at": "2026-12-10T23:55:00+06:00",
+    "ts": "2026-12-10T23:55:00+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "R-2",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-C",
+       "priority": 10,
+       "enabled": true,
+       "text": "Decline it as mule activity, and don't check any further rules, if the number of different MFS agents that paid cash-outs from the same account in the 90 minutes before this one, counting this one too, is at least 3."
+      },
+      {
+       "id": "R-D",
+       "priority": 20,
+       "enabled": true,
+       "text": "If it is not the case that the hour a clock in Dhaka showed when the event happened is one of 22, 23, then hold it for the analysts as an account takeover, and keep checking the rest."
+      },
+      {
+       "id": "R-E",
+       "priority": 30,
+       "enabled": false,
+       "text": "If the sum of the amounts of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 60 minutes before this one is 1 Taka or more, decline it as mule activity, and don't check any further rules."
+      },
+      {
+       "id": "R-F",
+       "priority": 40,
+       "enabled": true,
+       "text": "If the sum of the amounts of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 45 minutes before this one is 1 Taka or more, decline it as mule activity, and don't check any further rules."
+      }
+     ]
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-C",
+    "seq": 7,
+    "received_at": "2026-12-10T23:58:00+06:00",
+    "ts": "2026-12-10T23:58:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-20",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-20",
+    "amount": 1000,
+    "agent_id": "AG-3",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-C"
+    ],
+    "actions": [],
+    "balance_after": 130000,
+    "facts": {
+     "f.agents_90m": 3,
+     "txn.hour": 23
+    }
+   },
+   "forbid_facts": [
+    "f.out_sum_60m"
+   ],
+   "_note": "AG-1, AG-2 (declined, still history), AG-3 current"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-C",
+    "seq": 8,
+    "received_at": "2026-12-11T00:00:00+06:00",
+    "ts": "2026-12-11T00:00:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-21",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Sylhet",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-21",
+    "amount": 700,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-D"
+    ],
+    "actions": [],
+    "balance_after": 49300,
+    "facts": {
+     "f.agents_90m": 0,
+     "txn.hour": 0
+    }
+   },
+   "forbid_facts": [
+    "f.out_sum_60m"
+   ]
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-C",
+    "seq": 9,
+    "received_at": "2026-12-11T00:10:00+06:00",
+    "ts": "2026-12-11T00:10:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-20",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-20",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "Eastern Bank",
+     "name": "Payee X-2",
+     "first_seen": "2026-12-01"
+    },
+    "amount": 100
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-C"
+    ],
+    "actions": [],
+    "balance_after": 130000,
+    "facts": {
+     "f.agents_90m": 3,
+     "txn.hour": 0
+    }
+   },
+   "_note": "transfer does not qualify but 3 earlier agents in window"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-C",
+    "seq": 10,
+    "received_at": "2026-12-11T00:15:00+06:00",
+    "ts": "2026-12-11T00:15:00+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "R-3",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-G",
+       "priority": 10,
+       "enabled": true,
+       "text": "If whether the event was made in the customer's usual city or district is false, hold it for the analysts as an account takeover, and keep checking the rest."
+      },
+      {
+       "id": "R-H",
+       "priority": 20,
+       "enabled": true,
+       "text": "If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one, with this one counted too, is more than 1600 Taka, decline it as mule activity and freeze the account, and don't check any further rules."
+      },
+      {
+       "id": "R-I",
+       "priority": 30,
+       "enabled": true,
+       "text": "If the number of whole minutes since the customer's latest failed login is 44 or less, decline it as an account takeover, and don't check any further rules."
+      }
+     ]
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-C",
+    "seq": 11,
+    "received_at": "2026-12-11T00:30:00+06:00",
+    "ts": "2026-12-11T00:30:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-21",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Sylhet",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-21",
+    "amount": 900,
+    "agent_id": "AG-1",
+    "geo": "Sylhet"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 48400,
+    "facts": {
+     "txn.geo_is_home": true,
+     "f.out_sum_30m_inc": 1600,
+     "f.mins_since_fail": null
+    }
+   },
+   "_note": "seq 8 at exactly t-30 counts: 700+900=1600, not more than"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-C",
+    "seq": 12,
+    "received_at": "2026-12-11T00:30:01+06:00",
+    "ts": "2026-12-11T00:30:01+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-21",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Sylhet",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-21",
+    "amount": 1,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 48399,
+    "facts": {
+     "txn.geo_is_home": null,
+     "f.out_sum_30m_inc": 901,
+     "f.mins_since_fail": null
+    }
+   },
+   "_note": "seq 8 now outside; no geo on BILL_PAY"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-C",
+    "seq": 13,
+    "received_at": "2026-12-11T00:31:00+06:00",
+    "ts": "2026-12-11T00:31:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-20",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-C",
+    "seq": 14,
+    "received_at": "2026-12-11T01:15:59+06:00",
+    "ts": "2026-12-11T01:15:59+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-20",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-20",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "Eastern Bank",
+     "name": "Payee X-2",
+     "first_seen": "2026-12-01"
+    },
+    "amount": 100
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-I"
+    ],
+    "actions": [],
+    "balance_after": 130000,
+    "facts": {
+     "txn.geo_is_home": true,
+     "f.out_sum_30m_inc": 100,
+     "f.mins_since_fail": 44
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-C",
+    "seq": 15,
+    "received_at": "2026-12-11T01:16:00+06:00",
+    "ts": "2026-12-11T01:16:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-20",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-20",
+    "amount": 200,
+    "agent_id": "AG-1",
+    "geo": "Khulna"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-G"
+    ],
+    "actions": [],
+    "balance_after": 129800,
+    "facts": {
+     "txn.geo_is_home": false,
+     "f.out_sum_30m_inc": 300,
+     "f.mins_since_fail": 45
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-C",
+    "seq": 16,
+    "received_at": "2026-12-11T01:17:00+06:00",
+    "ts": "2026-12-11T01:17:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-20",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-20",
+    "amount": 1400,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-H"
+    ],
+    "actions": [
+     {
+      "type": "FREEZE",
+      "account_id": "A-20"
+     }
+    ],
+    "balance_after": 129800,
+    "facts": {
+     "txn.geo_is_home": true,
+     "f.out_sum_30m_inc": 1700,
+     "f.mins_since_fail": 46
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-C",
+    "seq": 17,
+    "received_at": "2026-12-11T01:20:00+06:00",
+    "ts": "2026-12-11T01:20:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

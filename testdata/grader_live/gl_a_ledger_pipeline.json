@@ -1,0 +1,779 @@
+{
+ "night": "GL-A",
+ "_comment": "Ledger+pipeline: hold capacity across 23:00 Dhaka boundary, HCE approve debits, FRAUD release (capacity not returned) + confirmed_fraud, LEGIT on held INTERNAL credits receiver, freeze, frozen decline, credit into frozen, UNKNOWN_ACCOUNT on INTERNAL, insufficient funds.",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 1,
+    "received_at": "2026-12-10T22:30:00+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:30:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 2,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 100000
+      },
+      {
+       "account_id": "A-2",
+       "customer_id": "C-2",
+       "balance": 5000
+      },
+      {
+       "account_id": "A-3",
+       "customer_id": "C-3",
+       "balance": 20000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-FRZ",
+        "priority": 5,
+        "enabled": true,
+        "text": "If the bank's analysts have confirmed this payee as a fraudster, decline it as mule activity and freeze the account, and don't check any further rules."
+       },
+       {
+        "id": "R-H",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the amount is 20000 Taka or more, hold it for the analysts as a social engineering scam, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 2,
+    "received_at": "2026-12-10T22:40:00+06:00",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-900",
+     "bank": "Eastern Bank",
+     "name": "Payee X-900",
+     "first_seen": null
+    },
+    "amount": 25000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-H"
+    ],
+    "actions": [],
+    "balance_after": 75000,
+    "facts": {
+     "counterparty.confirmed_fraud": false
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 3,
+    "received_at": "2026-12-10T22:50:00+06:00",
+    "ts": "2026-12-10T22:50:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-1",
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-2",
+     "bank": "Byte City Bank",
+     "name": "Payee A-2",
+     "first_seen": null
+    },
+    "amount": 20000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-H"
+    ],
+    "actions": [],
+    "balance_after": 55000,
+    "facts": {
+     "counterparty.confirmed_fraud": false
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 4,
+    "received_at": "2026-12-10T22:59:59+06:00",
+    "ts": "2026-12-10T22:59:59+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-1",
+    "amount": 20000,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-H"
+    ],
+    "actions": [],
+    "balance_after": 35000,
+    "facts": {
+     "counterparty.confirmed_fraud": null
+    }
+   },
+   "_note": "3rd hold in hour 22, cap 2"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 5,
+    "received_at": "2026-12-10T23:00:00+06:00",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 2,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 6,
+    "received_at": "2026-12-10T23:00:30+06:00",
+    "ts": "2026-12-10T23:00:30+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 3,
+    "verdict": "LEGIT"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 7,
+    "received_at": "2026-12-10T23:01:00+06:00",
+    "ts": "2026-12-10T23:01:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-1",
+    "amount": 20000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-H"
+    ],
+    "actions": [],
+    "balance_after": 40000,
+    "facts": {
+     "counterparty.confirmed_fraud": null
+    }
+   },
+   "_note": "A-1 = 35000+25000 released; new hour 23 hold #1"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 8,
+    "received_at": "2026-12-10T23:02:00+06:00",
+    "ts": "2026-12-10T23:02:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-2",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Khulna",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-2",
+    "rail": "NPSB",
+    "device_id": "D-2",
+    "geo": "Khulna",
+    "counterparty": {
+     "account_id": "X-901",
+     "bank": "Eastern Bank",
+     "name": "Payee X-901",
+     "first_seen": null
+    },
+    "amount": 24000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-H"
+    ],
+    "actions": [],
+    "balance_after": 1000,
+    "facts": {
+     "counterparty.confirmed_fraud": false
+    }
+   },
+   "_note": "A-2 = 5000+20000 from LEGIT internal; hold #2 of hour 23"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 9,
+    "received_at": "2026-12-10T23:03:00+06:00",
+    "ts": "2026-12-10T23:03:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-902",
+     "bank": "Eastern Bank",
+     "name": "Payee X-902",
+     "first_seen": null
+    },
+    "amount": 20000
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-H"
+    ],
+    "actions": [],
+    "balance_after": 20000,
+    "facts": {
+     "counterparty.confirmed_fraud": false
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 10,
+    "received_at": "2026-12-10T23:04:00+06:00",
+    "ts": "2026-12-10T23:04:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 2,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_note": "repeat verdict: nothing more"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 11,
+    "received_at": "2026-12-10T23:05:00+06:00",
+    "ts": "2026-12-10T23:05:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-1",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-900",
+     "bank": "Eastern Bank",
+     "name": "Payee X-900",
+     "first_seen": null
+    },
+    "amount": 100
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-FRZ"
+    ],
+    "actions": [
+     {
+      "type": "FREEZE",
+      "account_id": "A-1"
+     }
+    ],
+    "balance_after": 20000,
+    "facts": {
+     "counterparty.confirmed_fraud": true
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 12,
+    "received_at": "2026-12-10T23:06:00+06:00",
+    "ts": "2026-12-10T23:06:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-1",
+    "amount": 50,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 20000
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 13,
+    "received_at": "2026-12-10T23:07:00+06:00",
+    "ts": "2026-12-10T23:07:00+06:00",
+    "type": "SALARY_CREDIT",
+    "customer": {
+     "id": "C-1",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "source": "Byte Corp"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 25000
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 14,
+    "received_at": "2026-12-10T23:08:00+06:00",
+    "ts": "2026-12-10T23:08:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-3",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-3",
+    "rail": "NPSB",
+    "device_id": "D-3",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-900",
+     "bank": "Eastern Bank",
+     "name": "Payee X-900",
+     "first_seen": null
+    },
+    "amount": 500
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-FRZ"
+    ],
+    "actions": [
+     {
+      "type": "FREEZE",
+      "account_id": "A-3"
+     }
+    ],
+    "balance_after": 20000,
+    "facts": {
+     "counterparty.confirmed_fraud": true
+    }
+   },
+   "_note": "confirmed payee applies to every customer"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 15,
+    "received_at": "2026-12-10T23:09:00+06:00",
+    "ts": "2026-12-10T23:09:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-2",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Khulna",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-2",
+    "rail": "INTERNAL",
+    "device_id": "D-2",
+    "geo": "Khulna",
+    "counterparty": {
+     "account_id": "A-99",
+     "bank": "Byte City Bank",
+     "name": "Payee A-99",
+     "first_seen": null
+    },
+    "amount": 10
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "UNKNOWN_ACCOUNT"
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 15,
+    "received_at": "2026-12-10T23:09:00+06:00",
+    "ts": "2026-12-10T23:09:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-2",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Khulna",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-2",
+    "amount": 1001,
+    "agent_id": "AG-1",
+    "geo": "Khulna"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 1000
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 16,
+    "received_at": "2026-12-10T23:10:00+06:00",
+    "ts": "2026-12-10T23:10:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 8,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 17,
+    "received_at": "2026-12-10T23:11:00+06:00",
+    "ts": "2026-12-10T23:11:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 7,
+    "verdict": "LEGIT"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_note": "capture on frozen account: no balance change"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 18,
+    "received_at": "2026-12-10T23:12:00+06:00",
+    "ts": "2026-12-10T23:12:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 4,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_note": "seq 4 was APPROVE: no effect"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 19,
+    "received_at": "2026-12-10T23:13:00+06:00",
+    "ts": "2026-12-10T23:13:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-2",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Khulna",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-2",
+    "amount": 25000,
+    "agent_id": "AG-1",
+    "geo": "Khulna"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-H"
+    ],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {
+     "counterparty.confirmed_fraud": null
+    }
+   },
+   "_note": "A-2 back to 25000 after FRAUD release; hour 23 capacity never comes back"
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 20,
+    "received_at": "2026-12-10T23:14:00+06:00",
+    "ts": "2026-12-10T23:14:00+06:00",
+    "type": "REMITTANCE_IN",
+    "customer": {
+     "id": "C-1",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 900,
+     "last_active_days": 2
+    },
+    "account_id": "A-1",
+    "amount": 1,
+    "source_country": "MY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 25001
+   }
+  },
+  {
+   "event": {
+    "session_id": "FABLE-GL-A",
+    "seq": 21,
+    "received_at": "2026-12-10T23:20:00+06:00",
+    "ts": "2026-12-10T23:20:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}
