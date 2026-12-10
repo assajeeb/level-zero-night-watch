@@ -114,6 +114,8 @@ var cxReplacers = []struct {
 	// age bands said with words
 	{regexp.MustCompile(`\b(aged|age band(?: is| of)?|age group(?: is| of)?|age bracket(?: is| of)?)\s+(?:of\s+)?60\s+(?:years\s+)?(?:or|and)\s+(?:more|older|over|above)\b`), "$1 60+"},
 	{regexp.MustCompile(`\b(aged|age band(?: is| of)?|age group(?: is| of)?)\s+(18|26|36|46)\s+to\s+(25|35|45|59)\b`), "$1 $2-$3"},
+	// "an elderly customer aged 60+": segment and age band in one noun phrase
+	{regexp.MustCompile(`\b((?:student|salaried|business|elderly|general|expat[ _]family|farmer|freelancer)\s+customers?)\s+(aged\s+(?:60\+|\d+-\d+))`), "$1 and the customer is $2"},
 	// fixed phrases of the keyword table whose "or"/"and" must never split
 	{regexp.MustCompile(`\b(?:city|town)\s+or\s+district\b|\bdistrict\s+or\s+city\b`), "city_or_district"},
 	{regexp.MustCompile(`\(\s*both\s+ends\s+(?:of\s+the\s+window\s+)?(?:are\s+)?included\s*\)|,?\s*both\s+ends\s+(?:of\s+the\s+window\s+)?(?:are\s+)?included\b`), " "},

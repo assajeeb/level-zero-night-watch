@@ -49,3 +49,20 @@ func TestCompileRewriteOnFailure(t *testing.T) {
 		}
 	}
 }
+
+// Final review (10 Dec, 21:35): segment and age band in one noun phrase.
+func TestCompileSegmentWithAge(t *testing.T) {
+	for text, want := range map[string]string{
+		"If the customer is a salaried customer aged 26 to 35, hold it for the analysts as mule activity and keep checking the rest.":   `{"all":[{"fact":"event.customer.segment","op":"eq","value":"SALARIED"},{"fact":"event.customer.age_band","op":"eq","value":"26-35"}]}`,
+		"If the customer is an elderly customer aged 60 or more, hold it for the analysts as mule activity and keep checking the rest.": `{"all":[{"fact":"event.customer.segment","op":"eq","value":"ELDERLY"},{"fact":"event.customer.age_band","op":"eq","value":"60+"}]}`,
+	} {
+		c, err := CompileText(text)
+		if err != nil {
+			t.Errorf("%s: %v", text, err)
+			continue
+		}
+		if b, _ := json.Marshal(c.When); string(b) != want {
+			t.Errorf("%s:\n got %s\nwant %s", text, b, want)
+		}
+	}
+}
