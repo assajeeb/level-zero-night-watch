@@ -156,3 +156,36 @@ func TestCompileRulesetBoundsHugeText(t *testing.T) {
 		t.Fatalf("took %v", d)
 	}
 }
+
+// Organiser clarifications (10 Dec): strictest decision wins; reason_codes only
+// from matched rules with the winning decision; NONE dropped when other
+// reasons are present, kept when it is the only one.
+func TestOrganiserReasonCodes(t *testing.T) {
+	yes := All()
+	for _, tc := range []struct {
+		name  string
+		rules []CompiledRule
+		dec   string
+		want  []string
+	}{
+		{"NONE dropped beside other reasons", []CompiledRule{
+			rule("a", 1, yes, "HOLD", "NONE", false, false),
+			rule("b", 2, yes, "HOLD", "MULE_ACTIVITY", false, false)}, "HOLD", []string{"MULE_ACTIVITY"}},
+		{"NONE alone kept", []CompiledRule{
+			rule("a", 1, yes, "APPROVE", "NONE", false, false),
+			rule("b", 2, yes, "APPROVE", "NONE", false, false)}, "APPROVE", []string{"NONE"}},
+		{"losing decisions give no reasons", []CompiledRule{
+			rule("a", 1, yes, "HOLD", "CARD_TESTING", false, false),
+			rule("b", 2, yes, "DECLINE", "NONE", false, false)}, "DECLINE", []string{"NONE"}},
+		{"winning reasons in order, de-duplicated", []CompiledRule{
+			rule("a", 1, yes, "DECLINE", "MULE_ACTIVITY", false, false),
+			rule("b", 2, yes, "HOLD", "CARD_TESTING", false, false),
+			rule("c", 3, yes, "DECLINE", "ACCOUNT_TAKEOVER", false, false),
+			rule("d", 4, yes, "DECLINE", "MULE_ACTIVITY", false, false)}, "DECLINE", []string{"MULE_ACTIVITY", "ACCOUNT_TAKEOVER"}},
+	} {
+		res := Evaluate(&Ruleset{Default: Default{"APPROVE", "NONE"}, Rules: tc.rules}, facts(nil))
+		if res.Decision != tc.dec || !reflect.DeepEqual(res.Reasons, tc.want) {
+			t.Errorf("%s: got %s %v, want %s %v", tc.name, res.Decision, res.Reasons, tc.dec, tc.want)
+		}
+	}
+}
