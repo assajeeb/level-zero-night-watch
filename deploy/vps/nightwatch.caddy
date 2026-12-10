@@ -1,0 +1,7 @@
+# Night Watch (RUET hackathon, temporary). Imported from /etc/caddy/Caddyfile.
+levelzero.gravitycompile.com {
+	header -Server
+	reverse_proxy 127.0.0.1:9470 {
+		header_down -Server
+	}
+}
