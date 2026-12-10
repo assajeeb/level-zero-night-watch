@@ -184,7 +184,7 @@ func Parse(body []byte) (*Parsed, string) {
 	p.Seq, _ = obj["seq"].(json.Number).Int64()
 	p.Type = ts
 	p.TS, _ = parseTS(obj["ts"].(string))
-	p.Raw = rules.NormalizeJSON(obj).(map[string]any)
+	p.Raw = sanitize(rules.NormalizeJSON(obj).(map[string]any), fields)
 	p.Hash = canonicalHash(p.Raw)
 	return p, ""
 }
@@ -352,4 +352,39 @@ func enumCheck(v any, allowed map[string]bool) string {
 		return ErrInvalid
 	}
 	return ""
+}
+
+var subFields = map[fieldKind][]string{
+	fCustomer:     {"id", "segment", "age_band", "account_age_days", "last_active_days", "avg_monthly_out", "home_geo"},
+	fCounterparty: {"account_id", "bank", "name", "first_seen"},
+	fMerchant:     {"id", "category", "country"},
+	fBeneficiary:  {"account_id", "bank", "name"},
+}
+
+// sanitize keeps only the fields this document lists for the event's type
+// ("Fields that are not listed ... may appear on any event. Ignore them.").
+func sanitize(raw map[string]any, fields []field) map[string]any {
+	out := map[string]any{}
+	for _, k := range []string{"session_id", "seq", "type", "ts", "received_at"} {
+		out[k] = raw[k]
+	}
+	for _, f := range fields {
+		v, ok := raw[f.name]
+		if !ok {
+			continue
+		}
+		if sub, isBlock := subFields[f.kind]; isBlock {
+			if m, ok := v.(map[string]any); ok {
+				c := map[string]any{}
+				for _, k := range sub {
+					if x, ok := m[k]; ok {
+						c[k] = x
+					}
+				}
+				v = c
+			}
+		}
+		out[f.name] = v
+	}
+	return out
 }

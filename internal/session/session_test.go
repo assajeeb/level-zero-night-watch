@@ -158,3 +158,17 @@ func TestHoldCapacityAndVerdicts(t *testing.T) {
 		t.Fatalf("%s", r.Body)
 	}
 }
+
+func TestUnlistedFieldsIgnored(t *testing.T) {
+	p, code := Parse([]byte(strings.Replace(login("U", 2, 1), `"success":true`, `"success":true,"amount":500,"customer_extra":1`, 1)))
+	if code != "" {
+		t.Fatal(code)
+	}
+	if _, ok := p.Raw["amount"]; ok {
+		t.Fatal("unlisted amount on LOGIN must be ignored")
+	}
+	q, _ := Parse([]byte(login("U", 2, 1)))
+	if p.Hash != q.Hash {
+		t.Fatal("unlisted fields must not change the payload identity")
+	}
+}
