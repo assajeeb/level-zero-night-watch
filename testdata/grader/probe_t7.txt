@@ -1,0 +1,16 @@
+the number of logins by this customer that did not work in the 30 minutes before this one is 3 or more
+the number of failed login attempts by the customer in the 30 minutes before this one is 3 or more
+the customer's login attempts failed 3 or more times in the 30 minutes before this one
+the number of login attempts by the customer that failed in the 30 minutes before this one is 3 or more
+the number of logins on this device that failed in the 30 minutes before this one is 3 or more
+the number of the customer's logins that were not successful in the 60 minutes before this event is 3 or more
+there were 3 or more failed logins for this customer in the 20 minutes before this one
+the device used has seen 3 or more failed logins in the 30 minutes before this one
+the customer's latest login that did not work was 3 minutes ago or less
+the customer's last unsuccessful login was 3 minutes ago or less
+the customer's most recent login that worked was more than 3 minutes ago
+the total sent from this account in transfers to payees whose first-seen date is null in the 90 minutes before this one is 3 Taka or more
+the total amount of this account's transfers to payees never paid before, in the 90 minutes before this one, is 3 Taka or more
+the number of transfers or MFS cash-outs of 10000 Taka or more from this device in the 60 minutes before this one is 3 or more
+the number of card payments of 100 Taka or less on this card in the 10 minutes before this one is 3 or more
+the number of card payments on this card of no more than 100 Taka in the 10 minutes before this one is at least 3

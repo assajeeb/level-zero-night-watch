@@ -1,0 +1,40 @@
+If the amount is 5 or more, approve it with no fraud reason and keep checking the rest.
+Approve it with no fraud reason when the amount is 5 or more, and keep checking the rest.
+When the amount is 5 or more, decline it as a dormant reactivation and freeze the account. Don't check any further rules.
+Decline it as a social engineering scam if the amount is 5 or more. Keep checking the rest.
+If the amount is 5 or more then hold it for the analysts as card testing, and don't check any further rules.
+Hold it as mule activity, and keep checking the rest, whenever the amount is 5 or more.
+The amount is 5 or more: decline it as an account takeover, freeze the account and don't check any further rules.
+If the amount is 5 or more, decline it with no fraud reason and keep checking the rest.
+If the amount is 5 or more, hold it for the analysts with no fraud reason. Don't check any further rules after this one.
+Don't check any further rules once this matches: if the amount is 5 or more, decline it as card testing.
+If the amount is 5 or more, decline it as card testing and keep checking the rest. Do not freeze the account.
+For any event where the amount is 5 or more, approve it as mule activity and keep checking the rest.
+If both the amount is 5 or more and the customer is a student, decline it as card testing and keep checking the rest.
+If either the amount is 5 or more or the customer is a student, decline it as card testing and keep checking the rest.
+If it is not the case that the amount is 5 or more, decline it as card testing and keep checking the rest.
+If it is not the case that both the amount is 5 or more and the customer is a student, decline it as card testing and keep checking the rest.
+If it is not the case that either the amount is 5 or more or the customer is a student, decline it as card testing and keep checking the rest.
+If all of these are true: the amount is 5 or more; either it was sent by RTGS or it is not the case that the memo is missing or null; and any one of these: the customer is a student, the customer is aged 60 or more, both the hour of the day in Dhaka is less than 6 and it is not the case that either the payee is new or the payee is a confirmed fraudster, then decline it as card testing and keep checking the rest.
+If two things are true: the amount is 5 or more, and either the customer is a student or the customer is aged 60 or more, then decline it as card testing and keep checking the rest.
+Decline it as card testing when any one of these holds: the amount is 5 or more, the customer is a student, or both it was sent by RTGS and the memo is missing or null. Keep checking the rest.
+If the amount is 5 or more and the customer is a student and it was sent by RTGS, decline it as card testing and keep checking the rest.
+If the amount is 5 or more, the customer is a student, and it was sent by RTGS, decline it as card testing and keep checking the rest.
+If the amount is 5 or more or the customer is a student or it was sent by RTGS, decline it as card testing and keep checking the rest.
+If the amount is 5 or more and it is not the case that the customer is a student, decline it as card testing and keep checking the rest.
+If it is not the case that it is not the case that the amount is 5 or more, decline it as card testing and keep checking the rest.
+If either both the amount is 5 or more and the customer is a student, or both it was sent by RTGS and the memo is missing or null, decline it as card testing and keep checking the rest.
+If both either the amount is 5 or more or the customer is a student, and either it was sent by RTGS or the memo is missing or null, decline it as card testing and keep checking the rest.
+If the amount is 5 or more, and it's a transfer to a payee they have never paid before, and on top of both of those either the customer is a student or the memo contains any of these, ignoring case: "and", "or else", then hold it for the analysts as a social engineering scam and keep checking the rest.
+Always decline it as card testing and keep checking the rest.
+For every event, hold it for the analysts as mule activity and don't check any further rules.
+If all of an empty list of conditions are met, which is always true, approve it with no fraud reason and don't check any further rules.
+If any one of an empty list of conditions is met, which is never true, decline it as mule activity and keep checking the rest.
+If the memo is one of an empty list of values, which is never true, decline it as mule activity and keep checking the rest.
+If the memo contains any of an empty list of values, which is never true, decline it as mule activity and keep checking the rest.
+If it is not the case that the memo is one of an empty list of values, which is never true, decline it as mule activity and keep checking the rest.
+If the amount is 5 or more. Decline it as card testing. Keep checking the rest.
+Two conditions must both hold. First, the amount is 5 or more. Second, the customer is a student. If so, decline it as card testing and freeze the account, and keep checking the rest.
+If the amount is 50000 Taka or more, hold it for the analysts as an account takeover; don't check any further rules.
+If the customer's SIM was swapped 60 minutes ago or less and the amount is 50000 Taka or more, hold it as an account takeover and keep checking the rest of the rules.
+If the amount is at least 50000 Taka, then decline it as an account takeover, freeze the account, and do not check any further rules.

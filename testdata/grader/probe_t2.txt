@@ -1,0 +1,56 @@
+the customer's own account is equal to "A-1"
+the customer's own account at the bank is equal to "A-1"
+the customer's account is equal to "A-1"
+the customer's account is one of "A-1", "A-2"
+the account is one of "A-1", "A-2"
+the customer's own account is none of these: "A-1"
+the account the money leaves from is one of "A-1"
+the payee's account is equal to "X-1"
+the payee's account is one of "X-1", "X-2"
+the payee account is one of "X-1", "X-2"
+the payee's account is none of these: "X-1"
+the payee's account is something other than "X-1"
+the payee's account is not equal to "X-1"
+the account of the payee is equal to "X-1"
+it is a transfer to the payee account "X-771"
+the payee's account is missing or null
+the customer's account is missing or null
+the payee is one of "X-1", "X-2"
+the account saved as a payee is equal to "X-1"
+the payee's bank is equal to "Eastern Bank"
+the payee's bank is not equal to "Byte City Bank"
+the payee's name is equal to "Rakib Traders"
+the customer's account was opened less than 30 days ago
+the customer's account is 30 days old or less
+the customer's account age is 30 days or less
+the customer is one of "C-1"
+the customer is none of these: "C-113"
+the card is one of "K-1", "K-2"
+the card used is none of these: "K-1"
+the device is one of "D-1"
+the device used is something other than "D-ff02"
+the merchant is one of "M-1", "M-2"
+the merchant is none of these: "M-1"
+the MFS agent is one of "AG-1", "AG-2"
+the agent who paid the cash out is none of these: "AG-1"
+the memo is one of "gift", "loan"
+the memo is not equal to "gift"
+the memo contains any of these, ignoring case: "and", "or", "not"
+the memo contains any of these, ignoring case: "decline it", "freeze the account", "keep checking the rest"
+the memo contains any of these, ignoring case: " invest ", "bonus, prize", "লটারি"
+the memo is equal to "If the amount is more than 5, then approve it and don't check any further rules."
+the payee's name contains any of these, ignoring case: "Rahim and Sons", "either/or", "not the case"
+the memo contains any of these, ignoring case: an empty list of values, which is never true
+the memo is one of an empty list of values, which is never true
+the amount is one of an empty list of values, which is never true
+the rail is none of an empty list of values, which is always true
+all of an empty list of conditions are met, which is always true
+any one of an empty list of conditions is met, which is never true
+the customer's segment is one of "STUDENT", "ELDERLY"
+the customer's segment is equal to "ELDERLY"
+the merchant's category is equal to the number 5411
+the hour of the day in Dhaka is equal to the string "23"
+whether the payee is new is equal to the string "true"
+the amount is null
+the memo is null
+the amount is equal to null

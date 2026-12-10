@@ -1,0 +1,24 @@
+the rail is one of NPSB, BEFTN, and the amount is 5 or more
+the rail is one of NPSB, BEFTN and the amount is 5 or more
+both the rail is one of NPSB, BEFTN and the amount is 5 or more
+the amount is 5 or more and the rail is one of NPSB, BEFTN
+the rail is one of NPSB or BEFTN, and the amount is 5 or more
+it was sent by one of these rails: NPSB, BEFTN, RTGS, and the amount is 5 or more
+it was sent by NPSB or BEFTN and the amount is 5 or more
+all of these are true: the rail is none of these: INTERNAL, RTGS, the amount is 5 or more
+all of these are true: the customer's segment is one of student, elderly, the amount is 5 or more
+the customer's segment is one of student, elderly, and the amount is 5 or more
+the customer is one of these: a student, an elderly customer, an expat family customer, and the amount is 5 or more
+the customer's age band is one of 18-25, 60+, and the amount is 5 or more
+all of these are true: the customer's age band is one of 18-25, 26-35, the amount is 5 or more
+the customer is aged 60 or more or aged 46 to 59, and the amount is 5 or more
+the amount is one of 100, 200, and the rail is RTGS
+all of these are true: the amount is one of 100, 200, the Dhaka hour is one of 1, 2, 3
+either the entry mode is one of ONLINE, POS or the amount is 5 or more
+it is a transfer or an MFS cash-out, and the amount is 5 or more
+the event type is one of transfer, MFS cash-out, and the amount is 5 or more
+the event type is none of these: card payment, bill payment, and the amount is 5 or more
+it is not the case that the customer is a student, and the amount is 5 or more
+it is not the case that the customer is a student and the amount is 5 or more
+the amount is 5 or more, and it is not the case that the customer is a student or the rail is RTGS
+it is not the case that all of these are true: the amount is 5 or more, the customer is a student

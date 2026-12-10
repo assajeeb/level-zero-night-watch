@@ -45,7 +45,7 @@ in memory.
 | Order of checks | JSON parse, then envelope, type and fields (400), then session (UNKNOWN_SESSION), accounts (UNKNOWN_ACCOUNT), duplicate or stale (409), then the buffer. A 400 never takes its seq's turn. |
 | Payload identity | Canonical JSON of the listed fields, minus `received_at`. Unlisted fields are ignored everywhere (§7.2). |
 | Numbers | Integers only: `1.0`, `1e3` or a string amount give INVALID_FIELD. Values are int64, and `txn.amount_pct_of_monthly_avg` uses big-int arithmetic. |
-| Timestamps | `YYYY-MM-DDTHH:MM:SS` plus `Z` or a `±HH:MM` offset; anything else gives INVALID_FIELD. All clock facts use fixed UTC+06:00. |
+| Timestamps | Exactly `YYYY-MM-DDTHH:MM:SS+06:00` (§7.2: always sent with +06:00); anything else gives INVALID_FIELD. All clock facts use fixed UTC+06:00. |
 | `counterparty.first_seen` | The key is required (absent gives MISSING_FIELD); null is allowed. |
 | FRAUD verdict on a transfer whose hold is already resolved, or that was not a hold | No money effect, but the payee becomes `confirmed_fraud` (§10.4 "whatever you decided"). A verdict on a seq never processed (future, given up or invalid) does nothing. |
 | Facts | Every built-in fact and `f.*` read by an enabled rule of the live ruleset, matched or not and even after a stop, with null when missing. Never `event.*`, and never undefined names. |

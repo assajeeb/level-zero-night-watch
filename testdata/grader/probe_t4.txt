@@ -1,0 +1,39 @@
+If any one of these is true: the merchant's country is none of these: "BD", "IN", the merchant's category is one of "GAMBLING", "CRYPTO", or the amount is 5 or more, then decline it as card testing and keep checking the rest.
+If all of these are true: the rail is one of NPSB, BEFTN, the amount is one of 100, 200, 300, and the Dhaka hour is one of 0, 1, 2, then decline it as card testing and keep checking the rest.
+If the memo contains any of these, ignoring case: "gift", "lottery", and the amount is 5 or more, then decline it as a social engineering scam and keep checking the rest.
+If the amount is 5 or more and the memo contains any of these, ignoring case: "gift", "lottery" and "prize", then decline it as a social engineering scam and keep checking the rest.
+If the merchant's country is none of these: "BD" and the card was used online, hold it for the analysts as card testing and keep checking the rest.
+If either the merchant's country is one of "US", "GB" or the merchant's category is one of "GAMBLING", decline it as card testing and keep checking the rest.
+If the customer is elderly and the memo contains any of these, ignoring case: "জরুরি", "বিকাশ", "OTP", hold it for the analysts as a social engineering scam and keep checking the rest.
+If it is a card payment and the number of card payments of at most 100 Taka on the same card in the 10 minutes before this one is 3 or more, decline it as card testing, freeze the account and don't check any further rules.
+If the customer was last active 180 days ago or more and the amount is 80 percent or more of the account's available balance, hold it as a dormant reactivation and keep checking the rest.
+If the customer had been inactive for 180 days or more before tonight and it is an MFS cash-out, decline it as a dormant reactivation and keep checking the rest.
+If the customer's last activity before tonight was 180 or more days ago, decline it as a dormant reactivation and keep checking the rest.
+If the amount is more than the account's available balance, decline it as mule activity and keep checking the rest.
+If the amount is 300 percent or more of the customer's average monthly outgoing amount, hold it as an account takeover and keep checking the rest.
+If the amount is at least 300% of what the customer sends out in an average month, hold it as an account takeover and keep checking the rest.
+If the transfer happened between midnight and 5 in the morning, hold it as an account takeover and keep checking the rest.
+If the hour of the day in Dhaka is less than 5, and the event was not made in the customer's usual city or district, hold it as an account takeover and keep checking the rest.
+If it is not the case that it was made in the customer's home city or district, hold it as an account takeover and keep checking the rest.
+If the customer's password was reset by a method that is one of "CALL_CENTER" and the latest password reset was 30 minutes ago or less, hold it as an account takeover and keep checking the rest.
+If the customer changed to a new device 30 minutes ago or less and the device used is not equal to "D-1", hold it as an account takeover and keep checking the rest.
+If the payee was added as a beneficiary by this customer 10 minutes ago or less and the payee is new, hold it as a social engineering scam and keep checking the rest.
+If the payee has received transfers from 3 or more different accounts in the 60 minutes before this one, decline it as mule activity and keep checking the rest.
+If 3 or more different accounts have sent transfers to this payee in the 15 minutes before this one, decline it as mule activity and keep checking the rest.
+If 3 or more different accounts have sent transfers to this payee in the 30 minutes before this one, decline it as mule activity and keep checking the rest.
+If this account has cashed out through 3 or more different MFS agents in the 90 minutes before this one, decline it as mule activity and keep checking the rest.
+If the largest card payment on this card in the 120 minutes before this one is 5000 Taka or more, decline it as card testing and keep checking the rest.
+If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one, this one included, is 100000 Taka or more, hold it as mule activity and keep checking the rest.
+If the amount is 50000 or more Taka, hold it as mule activity and keep checking the rest.
+If the amount is ৳50000 or more, hold it as mule activity and keep checking the rest.
+If the amount is 50,000 Taka or more, hold it as mule activity and keep checking the rest.
+If the amount is fifty thousand Taka or more, hold it as mule activity and keep checking the rest.
+If the amount is over 50000 Taka, hold it as mule activity and keep checking the rest.
+If the amount is 50000 Taka or higher, hold it as mule activity and keep checking the rest.
+If the amount exceeds 50000 Taka, hold it as mule activity and keep checking the rest.
+If the amount is between 100 and 500 Taka, hold it as mule activity and keep checking the rest.
+If the amount is BDT 50000 or more, hold it as mule activity and keep checking the rest.
+If the amount is 50000 Tk or more, block it as mule activity and keep checking the rest.
+If the amount is not less than 50000 Taka, hold it as mule activity and keep checking the rest.
+If the amount is not more than 50000 Taka, hold it as mule activity and keep checking the rest.
+If the amount is fewer than 5, hold it as mule activity and keep checking the rest.

@@ -1,0 +1,28 @@
+the number of different MFS agents among the earlier MFS cash-outs of the same account whose time is in the 90 minutes before this event, with the current event also counting if it qualifies, is 3 or more
+the number of earlier card payments of the same card whose amount is at most 100, in the 10 minutes before this event, is 3 or more
+the number of earlier transfers or MFS cash-outs of the same device whose amount is at least 10000, in the 60 minutes before this event, is 3 or more
+the number of earlier logins of the same device that did not succeed, in the 30 minutes before this event, is 3 or more
+the number of earlier logins of the same customer whose success equals false, in the 25 minutes before this event, is 3 or more
+the number of unsuccessful logins by this customer in the 45 minutes before this one is 3 or more
+the sum of the amounts over the earlier transfers of the same account whose payee's first-seen date is missing or null, in the 90 minutes before this event, is 3 or more
+the sum of the amounts over the earlier transfers or logins of the same customer in the 60 minutes before this event (events without an amount are skipped) is 3 or more
+the number of different sending accounts among the earlier transfers to the same payee account in the 60 minutes before this event is 3 or more
+the number of different sending accounts among the transfers to the same payee account in the 60 minutes before this event, this transfer also counting, is 3 or more
+the number of different sending accounts among the transfers to the same payee account in the 30 minutes before this event, the current one also counting, is 3 or more
+the largest amount among the earlier card payments of the same card in the 120 minutes before this event, the current payment also counting, is 3 or more
+the sum of the amounts of the outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 30 minutes before this event, the current one also counting, is 3 or more
+whole minutes, rounded down, since the customer's latest password reset is 3 or less
+the whole minutes since the latest earlier device change of the same customer is 3 or less
+the whole minutes since the customer's latest login that succeeded is 3 or more
+the whole minutes since the customer's latest login that failed is 3 or more
+the memo of the latest earlier transfer of the same account is missing or null
+the reset method of the latest earlier password reset of the same customer is equal to "CALL_CENTER"
+the new device of the latest earlier device change of the same customer is not equal to "D-1"
+the number of different customers among the earlier logins or transfers of the same device in the 60 minutes before this event is 3 or more
+the number of different devices among the earlier logins of the same customer in the 60 minutes before this event is 3 or more
+the number of different devices the customer has logged in from in the 60 minutes before this one is more than 3
+the number of earlier MFS cash-outs of the same customer in the 60 minutes before this event is 3 or more
+the largest amount among the earlier MFS cash-outs of the same account in the 45 minutes before this event is missing or null
+the largest amount among the earlier transfers of the same account in the 60 minutes before this event is missing or null
+the customer's own account is one of "A-1" and the payee's account is equal to "A-2"
+the payee's bank is equal to "Byte City Bank" and the payee's account is not equal to "A-9"
