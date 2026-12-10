@@ -2,19 +2,35 @@
 
 Use this guide to check our service against the two PDFs (Problem Statement and Rule
 Language). Tick each box as you go. Send anything that looks wrong to the team leader
-**with the spec section number**, before 9:45 PM.
+**with the spec section number**, by **9:30 PM**.
 
-## ⚠️ Read first
+## ⚠️ Read first: testing the live server
 
-**Do NOT send test traffic to the live URL** (`https://levelzero.gravitycompile.com`).
-Its database was wiped for grading. Our test nights reuse session IDs such as `S-014`,
-and the graders may use the same IDs. A test session there could then answer the
-graders' events with our old replies. **Run everything locally.**
+You **may** test the live URL `https://levelzero.gravitycompile.com` until **9:30 PM**.
+At 9:30 PM the team leader wipes the database, so the graders start clean.
+**Stop sending traffic once the wipe is announced.**
 
-The only safe live check is:
+- The replay tool is safe to run as often as you like. Every run adds a random suffix
+  to each session ID (e.g. `S-014-3fa9c2d1`), so runs never collide with each other.
+- For hand-made requests (curl, Postman), always use a session ID that starts with
+  **`TEAM-yourname-`**, and start each new test with a new ID. Reusing a seq in an
+  existing session returns the stored reply or a 409, which is correct behaviour, not
+  a bug.
+
+**Replay all 19 nights against the live server** (needs Go 1.27):
 ```sh
-curl https://levelzero.gravitycompile.com/health      # → {"status":"ok"}
+go run ./cmd/replay -url https://levelzero.gravitycompile.com testdata/nights/*.json
 ```
+Expected: `PASS` for all 19 nights with `failed=0`. Night 2 and the other gap nights
+take a few seconds, because they wait out the gap timeouts.
+
+**Hand-made request example:**
+```sh
+curl -s https://levelzero.gravitycompile.com/decide -H 'Content-Type: application/json' -d '{
+  "session_id":"TEAM-alice-1","seq":1,"type":"SESSION_START", ... }'
+```
+Copy a full event from `testdata/nights/night0_P-03.json` (the `"event"` objects)
+and change only `session_id`.
 
 ---
 
@@ -25,7 +41,7 @@ git clone https://github.com/assajeeb/level-zero-night-watch.git
 cd level-zero-night-watch
 ```
 
-**Option A: with Go 1.27, no database needed (fastest)**
+**Option A: locally with Go 1.27, no database needed (fastest)**
 ```sh
 go test -race ./...                                              # all unit tests
 go run -tags inproc ./cmd/replay -inproc testdata/nights/*.json  # all 19 nights
@@ -124,7 +140,7 @@ Full table: README → "Spec ambiguities and how we resolved them". Please sanit
 ## 5. What is already verified
 
 - All unit tests pass under the Go race detector; `govulncheck` finds nothing.
-- 19 nights (Night 0 plus 18 synthetic ones with hand-calculated answers): about 2,100 checks, all passing locally and on the live server before its wipe.
+- 19 nights (Night 0 plus 18 synthetic ones with hand-calculated answers): about 2,100 checks, all passing locally and on the live server.
 - An independent review (Fable 5.2) checked every feature, the pipeline, ordering, validation and about 300 rule texts. Everything it found has been fixed and is now a hard test.
 - Load: about 80,000 requests per second with zero errors in a Linux test.
 
