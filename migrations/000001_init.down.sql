@@ -1,0 +1,9 @@
+DROP TABLE IF EXISTS accounts;
+DROP TABLE IF EXISTS account_state_versions;
+DROP TABLE IF EXISTS ledger_entries;
+DROP TABLE IF EXISTS responses;
+DROP TABLE IF EXISTS give_ups;
+DROP TABLE IF EXISTS events;
+DROP TABLE IF EXISTS rulesets;
+DROP TABLE IF EXISTS sessions;
+DROP FUNCTION IF EXISTS nw_reject_mutation();
