@@ -49,7 +49,7 @@ func main() {
 	}
 
 	srv := &http.Server{
-		Addr:              ":" + port,
+		Addr:              listenAddr(port),
 		Handler:           api.NewHandler(m),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
@@ -57,7 +57,7 @@ func main() {
 		IdleTimeout:       120 * time.Second,
 	}
 	go func() {
-		log.Printf("night watch listening on :%s", port)
+		log.Printf("night watch listening on %s", srv.Addr)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatal(err)
 		}
@@ -69,4 +69,13 @@ func main() {
 	if pg != nil {
 		pg.Close(sctx)
 	}
+}
+
+// listenAddr: LISTEN_ADDR (e.g. 127.0.0.1:9470 behind a reverse proxy) wins;
+// otherwise all interfaces on PORT (containers / PaaS).
+func listenAddr(port string) string {
+	if a := os.Getenv("LISTEN_ADDR"); a != "" {
+		return a
+	}
+	return ":" + port
 }
