@@ -92,10 +92,11 @@ go run -tags inproc ./cmd/replay -inproc -v testdata/nights/syn_03_duplicates.js
 ```
 
 🎙 **SAY:**
-> "Here is a night with dropped and late events. When seq 5 arrives before seq 4, it
-> waits in a **reorder buffer**. If seq 4 never comes, we wait exactly the night's
-> `gap_timeout_ms`, give it up and move on, so nobody waits more than about a second
-> and a half. If that lost event shows up later, it gets **409 STALE_SEQ**.
+> "Here is a night with dropped and late events. Seq 3 never arrives, so when seq 4
+> comes in it waits in a **reorder buffer**. You can see it: seq 4 is answered after
+> exactly 1.5 seconds, the night's `gap_timeout_ms`. Then we give seq 3 up and move on.
+> When the lost seq 3 finally shows up, it gets **409 STALE_SEQ**, with no effect on
+> the money.
 >
 > Duplicates are matched on a hash of the payload without `received_at`. The same
 > payload gets back **the exact bytes of the first answer**, even if the rules have
