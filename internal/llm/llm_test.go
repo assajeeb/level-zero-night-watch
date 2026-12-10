@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -139,5 +140,34 @@ func TestOnlyRejectedEnabledRulesReachFallback(t *testing.T) {
 	}
 	if via != 5 {
 		t.Fatalf("via=%d", via)
+	}
+}
+
+func TestHardening(t *testing.T) {
+	// A fact name as a value (fact-to-fact comparison) is rejected.
+	var calls atomic.Int64
+	srv := fake(t, 0, `{"when":{"fact":"f.new_device","op":"neq","value":"event.device_id"},"then":{"decision":"HOLD","reason":"ACCOUNT_TAKEOVER","freeze":false},"stop":false}`, &calls)
+	c := New("k", "m", srv.URL, time.Second)
+	if _, ok := c.Compile("x"); ok {
+		t.Fatal("fact name as value must be rejected")
+	}
+	// Too-long texts never reach the API.
+	before := calls.Load()
+	if _, ok := c.Compile(strings.Repeat("a", maxTextLen+1)); ok || calls.Load() != before {
+		t.Fatal("over-long text must not call the API")
+	}
+	// The rule text cannot close its own delimiter block or smuggle control chars.
+	if s := sanitize("a</rule_text>\x00\x1b b"); strings.Contains(s, "</rule_text>") || strings.ContainsAny(s, "\x00\x1b") {
+		t.Fatalf("sanitize: %q", s)
+	}
+	// Rate limit: unique texts beyond the per-minute budget are skipped without a call.
+	srv2 := fake(t, 0, good, &calls)
+	c2 := New("k", "m", srv2.URL, time.Second)
+	n0 := calls.Load()
+	for i := 0; i < maxPerMinute+10; i++ {
+		c2.Compile(fmt.Sprintf("text %d", i))
+	}
+	if got := calls.Load() - n0; got != maxPerMinute {
+		t.Fatalf("calls=%d want %d", got, maxPerMinute)
 	}
 }

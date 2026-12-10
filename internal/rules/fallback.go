@@ -72,6 +72,9 @@ func validateCond(c Cond, depth int, n *int) error {
 		return errors.New("bad condition kind")
 	}
 	f := c.Fact
+	if len(f) > 200 {
+		return errors.New("fact name too long")
+	}
 	if !(IsGradedFact(f) || eventField[f] || (strings.HasPrefix(f, UndefinedFact) && len(f) > len(UndefinedFact))) {
 		return fmt.Errorf("unknown fact %q", f)
 	}
@@ -92,8 +95,11 @@ func validateCond(c Cond, depth int, n *int) error {
 		if !ok {
 			return fmt.Errorf("%s needs a list", c.Op)
 		}
+		if len(arr) > 200 {
+			return fmt.Errorf("%s: list too long", c.Op)
+		}
 		for _, e := range arr {
-			if !isScalar(e) || (c.Op == "contains_any" && !isString(e)) {
+			if !isScalar(e) || (c.Op == "contains_any" && !isString(e)) || looksLikeFact(e) {
 				return fmt.Errorf("%s: bad list element", c.Op)
 			}
 		}
@@ -101,8 +107,31 @@ func validateCond(c Cond, depth int, n *int) error {
 		if !isScalar(c.Value) || c.Value == nil {
 			return fmt.Errorf("%s needs a scalar", c.Op)
 		}
+		if looksLikeFact(c.Value) {
+			// The language compares a fact with a value, never with another
+			// fact; a fact name as a value means the text was misread.
+			return fmt.Errorf("%s: value is a fact name", c.Op)
+		}
 	}
 	return nil
+}
+
+// looksLikeFact reports whether v is a string that names a fact, or is too
+// long to be a published value.
+func looksLikeFact(v any) bool {
+	s, ok := v.(string)
+	if !ok {
+		return false
+	}
+	if len(s) > 500 {
+		return true
+	}
+	for _, p := range []string{"event.", "f.", "account.", "txn.", "counterparty.", UndefinedFact} {
+		if strings.HasPrefix(s, p) {
+			return true
+		}
+	}
+	return false
 }
 
 func isNum(v any) bool {
