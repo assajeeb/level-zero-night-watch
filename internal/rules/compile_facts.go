@@ -29,7 +29,7 @@ var (
 	cxRxCARD  = cxRe(`\bcard\s+(?:payments?|transactions?|purchases?|txns?|spends?|uses?)\b|\b(?:payments?|purchases?|transactions?|spends?)\s+(?:made\s+)?(?:with|on|using|by|from)\s+(?:the\s+same\s+|this\s+|that\s+|the\s+|their\s+)?card\b|\bpaid\s+(?:with|by)\s+(?:the\s+same\s+|this\s+|the\s+)?card\b|\bused\s+(?:the\s+same\s+|this\s+|the\s+)?card\b|\bcard\s+(?:was|has\s+been)\s+used\b`)
 	cxRxBILL  = cxRe(`\bbill\s+payments?\b|\bbills?\b`)
 	cxRxLOGIN = cxRe(`\blogins?\b|\blogged\b`)
-	cxRxFAIL  = cxRe(`\bfail(?:ed|ing|ure|ures|s)?\b|\bunsuccessful\b|\bdid\s+not\s+work\b|\bwrong\s+password\b`)
+	cxRxFAIL  = cxRe(`\bsuccess\s+(?:equals|is|was|=)\s+false\b|\bfail(?:ed|ing|ure|ures|s)?\b|\bunsuccessful\b|\bdid\s+not\s+work\b|\bwrong\s+password\b`)
 	cxRxSUCC  = cxRe(`\bsuccessful(?:ly)?\b|\bsucceeded\b|\bworked\b|\bsuccess\b`)
 	cxRxDEVCH = cxRe(`\bdevice\s+changes?\b|\bchanged\s+(?:their\s+|the\s+|its\s+|his\s+|her\s+)?(?:\w+\s+)?devices?\b|\bchange\s+of\s+devices?\b|\bswitched\s+(?:to\s+a\s+new\s+)?devices?\b|\bmoved\s+(?:the\s+)?(?:account\s+)?to\s+a\s+new\s+device\b|\bdevice\s+was\s+changed\b`)
 	cxRxSIM   = cxRe(`\bsim\b`)
@@ -217,6 +217,10 @@ func cxFeature(s string, w int, filter *cxFilter) (string, bool) {
 		return "", true
 	}
 	// latest value of an earlier event
+	// "the customer's password was reset by a method …": an earlier reset
+	if w < 0 && cxRxWasReset.MatchString(s) && cxRxMETH.MatchString(s) {
+		return cxKeyCheck("f.last_reset_method", cxKeyCust, keyOK)
+	}
 	if recent && w < 0 && !cxRxCOUNT.MatchString(s) && !cxRxSUM.MatchString(s) && !cxRxMAX.MatchString(s) {
 		switch {
 		case cxRxMEMO.MatchString(s):
@@ -379,21 +383,25 @@ var cxPlainFacts = []struct {
 }{
 	{cxRe(`\bconfirmed\b|\bfraudster\b`), "counterparty.confirmed_fraud"},
 	{cxRe(`\bfirst\b.*\bdays?\b|\bdays?\b.*\bfirst\b`), "counterparty.first_seen_days"},
-	{cxRe(`\bfirst[\s_]seen\b|\bdate\b.*\bfirst\b|\bfirst\s+(?:paid|sent|payment)\b`), "event.counterparty.first_seen"},
+	{cxRe(`\bfirst[\s_-]seen\b|\bdate\b.*\bfirst\b|\bfirst\s+(?:paid|sent|payment)\b`), "event.counterparty.first_seen"},
 	{cxRe(`\bnever\s+paid\b|\bnew\s+payee\b|\bpayee\s+(?:is|was)\s+new\b|\bpayee\s+being\s+new\b|\bis\s+new\b`), "counterparty.is_new"},
+	{cxRe(`\bpercent\b.*\bbalance\b|\bbalance\b.*\bpercent\b`), "UNDEF"},
 	{cxRe(`\bbalance\b|\bstill\s+spend\b|\bavailable\s+to\s+spend\b|\bspendable\b|\bcould\s+spend\b`), "account.balance"},
 	{cxRe(`\bhour\b|\bo'clock\b|\bclock\b`), "txn.hour"},
 	{cxRe(`\bpercent\b|\bpercentage\b`), "txn.amount_pct_of_monthly_avg"},
 	{cxRe(`\baverage\s+monthly\b|\bmonthly\s+average\b|\bmonthly\s+outgoing\b|\bavg\s+monthly\b|\baverage\b.*\b(?:per|a|each)\s+month\b|\btypical\s+monthly\b|\busual\s+monthly\b|\bmonthly\s+(?:spend|spending|outflow)\b`), "event.customer.avg_monthly_out"},
 	{cxRe(`\baverage\b|\bmedian\b|\bmean\b|\btypical\b`), "UNDEF"},
 	{cxRe(`\bamount\b`), "AMOUNT"},
-	{cxRe(`\baccount\s+(?:was\s+|has\s+been\s+)?opened\b|\baccount\s+age\b|\bage\s+of\s+(?:the|their|this)\s+account\b|\bdays\s+old\b|\bopened\b|\baccount\s+is\s+VAL\b`), "event.customer.account_age_days"},
+	{cxRe(`\baccount\s+(?:was\s+|has\s+been\s+)?opened\b|\baccount\s+age\b|\bage\s+of\s+(?:the|their|this)\s+account\b|\bdays\s+old\b|\bopened\b|\baccount\s+is\s+VAL\s+days?\b|\bage\s+of\s+(?:the\s+)?(?:customer's\s+|their\s+|this\s+)?account\b|\baccount's\s+age\b`), "event.customer.account_age_days"},
 	{cxRe(`\blast\s+active\b|\binactive\b|\bactive\b|\bactivity\b|\bdormant\b|\bidle\b|\bbefore\s+tonight\b|\blast\s+(?:used|seen|banked)\b`), "event.customer.last_active_days"},
 	{cxRe(`\bage\s+band\b|\baged\b|\bage\s+group\b|\bage\s+bracket\b|\bage\b`), "event.customer.age_band"},
 	{cxRe(`\bsegment\b`), "event.customer.segment"},
 	{cxRe(`\bverdict\b.*\b(?:seq|sequence|ref|refers|about)\b|\bref_seq\b|\bseq\b|\bsequence\s+number\b`), "event.ref_seq"},
 	{cxRe(`\bverdict\b`), "event.verdict"},
 	{cxRe(`\bhome\b|\busual\s+(?:city|district|place|area|location)`), "HOME"},
+	{cxRe(`\baccount\s+(?:that\s+)?(?:the\s+)?(?:money|payment|transfer|funds|it)\s+(?:is|was|are|were|gets?)\s+(?:being\s+)?(?:sent|going|paid|transferred|credited)\s+(?:in)?to\b|\breceiving\s+account\b|\bdestination\s+account\b|\bpayee\s+account\b|\baccount\s+(?:being\s+)?paid\b`), "event.counterparty.account_id"},
+	{cxRe(`\baccount\s+(?:that\s+)?(?:the\s+)?(?:money|payment|transfer|funds|it)\s+(?:is|was|are|were)\s+(?:being\s+)?(?:made|sent|paid|taken|debited|leaving|coming)\s+from\b|\baccount\s+(?:that\s+)?(?:the\s+)?(?:money|payment|transfer|funds|it)\s+(?:leaves|left|comes|came)\s+(?:from)?|\bsending\s+account\b|\bsource\s+account\b|\bcustomer's\s+own\s+account\b|\bpaying\s+account\b`), "event.account_id"},
+	{cxRe(`\bfree\s+text\b|\btext\s+(?:that\s+)?the\s+customer\s+(?:wrote|typed|entered)\b`), "event.memo"},
 	{cxRe(`\bmemo\b|\bnote\b|\breference\s+text\b`), "event.memo"},
 	{cxRe(`\brail\b`), "event.rail"},
 	{cxRe(`\b(?:beneficiary|saved\s+payee|payee\s+(?:being\s+)?(?:saved|added)|new\s+payee\s+saved)\b.*\bbank\b|\bbank\b.*\b(?:beneficiary|saved\s+payee)\b`), "event.beneficiary.bank"},
@@ -497,3 +505,5 @@ var (
 	cxRxRecentKind = cxRe(`\b(?:last|latest|previous|most\s+recent|prior|earlier|preceding)\s+(?:\w+\s+)?(?:transfers?|cashouts?|logins?|card\s+payments?|bill\s+payments?|outgoingpayments|payments?|events?|transactions?)\b`)
 	cxRxLastActive = cxRe(`\blast\s+active\b|\bactivity\b|\bverdict\b`)
 )
+
+var cxRxWasReset = cxRe(`\bpassword\s+(?:was|has\s+been|had\s+been)\s+(?:last\s+)?reset\b`)

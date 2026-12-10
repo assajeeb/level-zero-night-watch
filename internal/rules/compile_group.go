@@ -346,6 +346,8 @@ func (p *cxParser) items2(i, j, kind, need int, plain bool) ([]Cond, bool) {
 	if need == 0 {
 		return nil, false
 	}
+	type sep struct{ a, b, sk int }
+	var seps []sep
 	depth := 0
 	for a := i; a < j; a++ {
 		t := p.toks[a]
@@ -377,21 +379,44 @@ func (p *cxParser) items2(i, j, kind, need int, plain bool) ([]Cond, bool) {
 		if p.openIntro(i, a) {
 			continue // a colon list runs to the end of its span
 		}
-		left, ok := p.g(i, a, false)
-		if !ok {
-			continue
-		}
-		nn := need
-		if nn > 0 {
-			nn--
-		}
+		seps = append(seps, sep{a, b, sk})
+	}
+	nn := need
+	if nn > 0 {
+		nn--
+	}
+	try := func(s sep, left Cond) ([]Cond, bool) {
 		// plain lists: the separator that makes it typed must appear somewhere
-		restPlain := plain && sk == cxKNeutral
-		rest, ok := p.items(b, j, kind, nn, restPlain)
+		restPlain := plain && s.sk == cxKNeutral
+		rest, ok := p.items(s.b, j, kind, nn, restPlain)
 		if !ok {
-			continue
+			return nil, false
 		}
 		return append([]Cond{left}, rest...), true
+	}
+	for x, s := range seps {
+		left, ok := p.g(i, s.a, false)
+		if !ok {
+			continue
+		}
+		// a value list absorbs every following element it can ("one of
+		// NPSB, BEFTN, and …"): try the longest same-fact list leaf first
+		if lst, isList := cxListLeaf(left); isList {
+			for y := len(seps) - 1; y > x; y-- {
+				l2, ok2 := p.g(i, seps[y].a, false)
+				if !ok2 {
+					continue
+				}
+				if lst2, ok3 := cxListLeaf(l2); ok3 && l2.Fact == left.Fact && l2.Op == left.Op && len(lst2) > len(lst) {
+					if r, ok4 := try(seps[y], l2); ok4 {
+						return r, true
+					}
+				}
+			}
+		}
+		if r, ok := try(s, left); ok {
+			return r, true
+		}
 	}
 	if need == -1 || need == 1 {
 		if plain {
@@ -508,4 +533,12 @@ func (p *cxParser) commaList(i, j, kind int) (Cond, bool) {
 		return All(cs...), true
 	}
 	return Any(cs...), true
+}
+
+func cxListLeaf(c Cond) ([]any, bool) {
+	if c.Kind != KindLeaf || (c.Op != "in" && c.Op != "not_in" && c.Op != "contains_any") {
+		return nil, false
+	}
+	l, ok := c.Value.([]any)
+	return l, ok
 }

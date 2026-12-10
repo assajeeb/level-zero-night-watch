@@ -29,7 +29,7 @@ var cxNumRe = regexp.MustCompile(`^-?\d+$`)
 
 var cxUnitWords = map[string]bool{
 	"taka": true, "tk": true, "bdt": true, "minutes": true, "minute": true, "mins": true, "min": true,
-	"times": true, "time": true, "days": true, "day": true, "ago": true, "percent": true,
+	"times": true, "time": true, "days": true, "day": true, "ago": true, "percent": true, "old": true, "years": true,
 }
 
 var cxKindWords = map[string]bool{
@@ -364,7 +364,7 @@ func cxDropPhrase(t []string, ph ...string) []string {
 	return t
 }
 
-var cxInSkip = map[string]bool{"these": true, "the": true, "following": true, "values": true, ":": true, ",": true, "listed": true, "this": true, "list": true, "value": true}
+var cxInSkip = map[string]bool{"rails": true, "segments": true, "bands": true, "types": true, "modes": true, "kinds": true, "categories": true, "countries": true, "methods": true, "words": true, "these": true, "the": true, "following": true, "values": true, ":": true, ",": true, "listed": true, "this": true, "list": true, "value": true}
 
 func (p *cxParser) exIn(t []string) []cxCand {
 	var out []cxCand
@@ -384,7 +384,7 @@ func (p *cxParser) exIn(t []string) []cxCand {
 		if k > 0 && (t[k-1] == "is" || t[k-1] == "are" || t[k-1] == "was" || t[k-1] == "equals") {
 			a = k - 1
 		} else if !(k > 1 && t[k-1] == "not" && t[k-2] == "is") {
-			if op == "in" && !(k > 0 && (t[k-1] == "be" || t[k-1] == "from" || t[k-1] == "in" || t[k-1] == "by" || t[k-1] == "to" || t[k-1] == "at")) {
+			if op == "in" && !(k > 0 && (t[k-1] == "be" || t[k-1] == "from" || t[k-1] == "via" || t[k-1] == "over" || t[k-1] == "through" || t[k-1] == "in" || t[k-1] == "by" || t[k-1] == "to" || t[k-1] == "at")) {
 				continue
 			}
 		}
@@ -433,7 +433,11 @@ func (p *cxParser) exPh(t []string, phs [][]string, op string, allowEnum bool) [
 			}
 			ins := []string{"VAL"}
 			ins = append(ins, units...)
-			out = append(out, cxCand{op: op, val: v, desc: cxCut(t, k, e, ins...)})
+			a := k
+			for a > 0 && (t[a-1] == "is" || t[a-1] == "was" || t[a-1] == "are" || t[a-1] == "does") && ph[0] != "is" && ph[0] != "was" && ph[0] != "are" {
+				a--
+			}
+			out = append(out, cxCand{op: op, val: v, desc: cxCut(t, a, e, ins...)})
 			break
 		}
 	}
@@ -599,6 +603,9 @@ func (p *cxParser) leaf2(t []string) (Cond, bool) {
 		return Cond{}, false
 	}
 	if c, ok := p.typeAlternatives(t); ok {
+		return c, true
+	}
+	if c, ok := p.railAlternatives(t); ok {
 		return c, true
 	}
 	// quick structural rejects
@@ -886,7 +893,7 @@ var (
 
 func (p *cxParser) implicitEnum(t []string) (Cond, bool) {
 	desc, w := cxWindow(t)
-	if w >= 0 || !cxDescOK(desc) || cxHasBareNot(desc) {
+	if w >= 0 || !cxDescOK(desc) || cxHasBareNot(desc) || cxOnlyEnumWords(desc) {
 		return Cond{}, false
 	}
 	s := " " + strings.Join(desc, " ") + " "
@@ -983,4 +990,44 @@ func cxHasBareNot(d []string) bool {
 		}
 	}
 	return false
+}
+
+// cxOnlyEnumWords reports a span that is just an enum value ("BEFTN",
+// "an elderly customer", "60+"): a list element, never a condition.
+func cxOnlyEnumWords(d []string) bool {
+	for k := 0; k < len(d); {
+		switch d[k] {
+		case "a", "an", "the", "customer", "customers", "people", "segment", "age", "band", "group", ",":
+			k++
+			continue
+		}
+		hit := false
+		for _, e := range cxEnumDefs {
+			if cxHas(d, k, e.words...) {
+				k += len(e.words)
+				hit = true
+				break
+			}
+		}
+		if !hit {
+			return false
+		}
+	}
+	return true
+}
+
+var cxRailAltRe = regexp.MustCompile(`^(.*\b(?:sent|made|paid|transferred|routed|goes|went|going|moved)\s+(?:by|over|via|through|on|using)\s+(?:the\s+)?)((?:npsb|beftn|rtgs|internal)(?:(?:\s*,\s*or\s+|\s*,\s*|\s+or\s+)(?:npsb|beftn|rtgs|internal))+)(?:\s+rails?)?$`)
+var cxRailWordRe = regexp.MustCompile(`npsb|beftn|rtgs|internal`)
+
+// railAlternatives parses "it was sent by NPSB or BEFTN".
+func (p *cxParser) railAlternatives(t []string) (Cond, bool) {
+	m := cxRailAltRe.FindStringSubmatch(strings.Join(t, " "))
+	if m == nil {
+		return Cond{}, false
+	}
+	var vals []any
+	for _, w := range cxRailWordRe.FindAllString(m[2], -1) {
+		vals = append(vals, strings.ToUpper(w))
+	}
+	return Leaf("event.rail", "in", vals), true
 }

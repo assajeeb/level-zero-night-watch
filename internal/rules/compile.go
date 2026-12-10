@@ -108,6 +108,8 @@ var cxReplacers = []struct {
 	{regexp.MustCompile(`\b(?:in|within)\s+the\s+60\s+or\s+(?:more|older|over|above)\s+age\s+(?:band|group|bracket)\b`), "aged 60+"},
 	{regexp.MustCompile(`\b(aged|age band(?: is| of)?|age group(?: is| of)?)\s+(18|26|36|46)\s+(?:to|through|-)\s+(25|35|45|59)\b`), "$1 $2-$3"},
 	{regexp.MustCompile(`\bsuccessful\s+or\s+not\b`), "successful_or_not"},
+	{regexp.MustCompile(`\b(?:did|do|does|were|was)\s+not\s+(?:work|succeed|go\s+through)\b|\b(?:were|was)\s+not\s+successful\b`), "failed"},
+	{regexp.MustCompile(`\bwhose\s+(?:payee's\s+)?(?:first[\s-]seen|first[\s-]paid)(?:\s+date)?\s+is\s+(?:missing\s+or\s+null|null|missing)\b`), "to payees never paid before"},
 	// event-kind words
 	{regexp.MustCompile(`\b(?:mfs\s+)?cash[\s-]?outs\b`), "cashouts"},
 	{regexp.MustCompile(`\b(?:mfs\s+)?cash[\s-]?out\b`), "cashout"},
@@ -152,6 +154,7 @@ var cxReplacers2 = []struct {
 	{regexp.MustCompile(`\b(?:any|one)(?:\s+one)?\s+of\s+an\s+empty\s+(?:list|set)\s+of\s+conditions(?:\s+(?:are|is)\s+(?:met|true|satisfied))?(?:\s*,?\s*(?:which|so\s+it|so\s+this|and\s+so|that)\s+(?:is|are)\s+(?:always|never)\s+(?:true|false|met))?`), " emptyany "},
 	// empty lists of values
 	{regexp.MustCompile(`\b(one|none|any)\s+of\s+(?:an\s+|the\s+)?empty\s+(?:list|set)(?:\s+of\s+(?:values|strings|words|items|elements|texts|phrases))?(?:\s*,?\s*(?:which|so\s+it|so\s+this|and\s+so|that)\s+(?:is|are|can\s+be)\s+(?:never|always)\s+(?:true|false|met|matched|satisfied))?`), "$1 of emptylist"},
+	{regexp.MustCompile(`\ban\s+empty\s+(?:list|set)(?:\s+of\s+(?:values|strings|words|items))?(?:\s*,?\s*(?:which|so\s+it|that)\s+(?:is|are)\s+(?:never|always)\s+(?:true|false|met|matched))?`), " emptylist "},
 	// connective fillers
 	{regexp.MustCompile(`\bon\s+top\s+of\s+(?:both\s+of\s+|all\s+of\s+|each\s+of\s+|all\s+)?(?:those|that|these|this|them|it|the\s+above)(?:\s+(?:two|three|four|five|conditions|things))?\b(?:\s*,)?`), " "},
 	{regexp.MustCompile(`\bin\s+addition(?:\s+to\s+(?:that|those|this|these|all\s+that|both))?\b(?:\s*,)?`), " "},
@@ -352,11 +355,24 @@ func cxSplitOutcome(s string) (Then, bool, string, error) {
 	}
 	cuts = append(cuts, cxSpan{oa, ob})
 
+	noFreeze := cxNoFreezeRe.FindAllStringIndex(s, -1)
 	for _, m := range cxFreezeRe.FindAllStringIndex(s, -1) {
+		negated := false
+		for _, n := range noFreeze {
+			if m[0] < n[1] && n[0] < m[1] {
+				negated = true
+			}
+		}
+		if negated {
+			continue
+		}
 		then.Freeze = true
 		cuts = append(cuts, cxSpan{m[0], m[1]})
 	}
 
+	for _, m := range cxNoFreezeRe.FindAllStringIndex(s, -1) {
+		cuts = append(cuts, cxSpan{m[0], m[1]})
+	}
 	stop := false
 	foundStop := false
 	if m := cxStopRe.FindAllStringIndex(s, -1); len(m) > 0 {
@@ -409,6 +425,9 @@ func cxSplitOutcome(s string) (Then, bool, string, error) {
 		if p != "" {
 			conds = append(conds, p)
 		}
+	}
+	if len(conds) == 1 && cxAlwaysRe.MatchString(conds[0]) {
+		return then, stop, "emptyall", nil
 	}
 	if len(conds) == 0 {
 		return then, stop, "", errors.New("compile: no condition")
@@ -467,4 +486,9 @@ var cxPutOnRe = regexp.MustCompile(`\b(?:put|place|placed|keep|kept)\s+(?:it|thi
 var (
 	cxReasonBareRe = regexp.MustCompile(`\b(account\s+takeover|mule\s+activity|social\s+engineering\s+scam|card\s+testing|dormant\s+reactivation)\b|\bno\s+fraud_reason\b`)
 	cxGapRe        = regexp.MustCompile(`^(?:\s|,|\b(?:it|this|this\s+one|the\s+(?:event|payment|transaction|transfer)|for|the|analysts?|to|review|and|then|be|should|must|is|marked|flagged|as|with|reason|on|so|please)\b)*$`)
+)
+
+var (
+	cxNoFreezeRe = regexp.MustCompile(`\b(?:but\s+|and\s+)?(?:do\s+not|never|without)\s+freez(?:e|ing)\s+(?:the|their|this|its)\s+account\b`)
+	cxAlwaysRe   = regexp.MustCompile(`^(?:always|in\s+(?:all|every)\s+cases?|(?:for|on)\s+(?:every|each|any|all)\s+events?|unconditionally|no\s+matter\s+what)$`)
 )

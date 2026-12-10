@@ -262,7 +262,7 @@ var cxEventCases = []cxCase{
 	{"success true", "If the login worked", cxL("event.success", "eq", "true")},
 	{"old device", `If the old device is "D-1"`, cxL("event.old_device_id", "eq", `"D-1"`)},
 	{"new device", `If the new device is "D-2"`, cxL("event.new_device_id", "eq", `"D-2"`)},
-	{"method", `If the password was reset by the method "SMS_OTP"`, cxL("event.method", "eq", `"SMS_OTP"`)},
+	{"method", `If the method used for this password reset is "SMS_OTP"`, cxL("event.method", "eq", `"SMS_OTP"`)},
 	{"ben account", `If the account saved as a payee is "B-9"`, cxL("event.beneficiary.account_id", "eq", `"B-9"`)},
 	{"ben bank", `If the saved payee's bank is "City Bank"`, cxL("event.beneficiary.bank", "eq", `"City Bank"`)},
 	{"ben name", `If the saved payee's name is "Karim"`, cxL("event.beneficiary.name", "eq", `"Karim"`)},

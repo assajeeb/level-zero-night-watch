@@ -24,7 +24,7 @@ var cxMoreCases = []cxCase{
 	{"dormant", "If the customer was last active 365 days ago or more and the customer's account is more than 1000 days old, then hold it as mule activity and keep checking the rest.",
 		`{"when":` + cxAll(cxL("event.customer.last_active_days", "gte", "365"), cxL("event.customer.account_age_days", "gt", "1000")) + cxH},
 	{"rail implicit or", "If the transfer goes over BEFTN or NPSB, hold it as mule activity and keep checking the rest.",
-		`{"when":` + cxAny(cxL("event.rail", "eq", `"BEFTN"`), cxL("event.rail", "eq", `"NPSB"`)) + cxH},
+		`{"when":` + cxL("event.rail", "in", `["BEFTN","NPSB"]`) + cxH},
 	{"last reset method via", `If the customer's last password reset was done through "CALL_CENTER", hold it as mule activity and keep checking the rest.`,
 		`{"when":` + cxL("f.last_reset_method", "eq", `"CALL_CENTER"`) + cxH},
 	{"semicolon list", `Put it on hold for the analysts as mule activity when any one of these is true: the number of different accounts that sent transfers to the same payee account in the 15 minutes before this one, including this one, is 3 or more; the payee has been confirmed as a fraudster; or the memo contains any of these, ignoring case: "rent", "loan". Keep checking the rest.`,
