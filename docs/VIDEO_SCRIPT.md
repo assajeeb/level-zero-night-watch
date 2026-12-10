@@ -1,223 +1,216 @@
 # Night Watch: explanation video script (team level_zero)
 
-**Length:** about 4¾ minutes (the hard limit we give ourselves is 5).
-**Story:** *the problem → how we solved it → proof that it works.*
-Each scene has **🎬 SHOW** (what is on screen), **🎙 SAY** (what to say) and **⏱** (time).
-Say the lines naturally. You don't need to read them word for word.
+**Length:** about 4½ minutes (keep it under 5).
+Each scene has **🎬 SHOW** (what's on screen) and **🎙 SAY** (roughly what to say).
+Don't read it word for word. Talk like you're explaining it to a friend, and pause
+whenever something is running on screen.
 
-> **Before recording**
-> - Open a terminal in the repo with a large font (16pt or more), a dark theme and notifications off.
-> - Run `go build ./... && go run -tags inproc ./cmd/replay -inproc testdata/nights/night0_P-03.json` once, so the demos start instantly.
-> - Open `README.md` in the editor at the "Architecture" section.
-> - Record the demos **locally**. Only the `/health` call goes to the live server.
+> **Before you press record**
+> - Open a terminal in the repo folder, with a big font, a dark theme and notifications off.
+> - Run this once so the demos start instantly:
+>   `go build ./... && go run -tags inproc ./cmd/replay -inproc testdata/nights/night0_P-03.json`
+> - Have `README.md` open in your editor.
 
 ---
 
-## Scene 1: Hook ⏱ 0:00 – 0:25
+## Scene 1: Hello (0:00 – 0:25)
 
-🎬 **SHOW:** a terminal with one command, then the response:
+🎬 **SHOW:**
 ```sh
 curl https://levelzero.gravitycompile.com/health
 ```
 
 🎙 **SAY:**
-> "Imagine one night at Byte City Bank. Thousands of payments arrive late, out of
-> order, sometimes twice, and the fraud rules arrive as plain English from the risk
-> desk, changing during the night.
+> "Hi! We're team level_zero, and this is Night Watch.
 >
-> We're team **level_zero**, and this is **Night Watch**: a Go service, live at
-> levelzero.gravitycompile.com, that decides every payment correctly and keeps every
-> taka in the right place, in real time."
+> Picture a night at Byte City Bank. Payments keep coming in. Some arrive late, some
+> arrive twice, some never arrive at all. And the fraud rules? They come in as plain
+> English from the risk desk, and they can change in the middle of the night.
+>
+> Night Watch takes all of that and decides every payment, correctly, in real time.
+> It's live right now, and as you can see, it's healthy."
 
 ---
 
-## Scene 2: The three hard problems ⏱ 0:25 – 0:50
+## Scene 2: What makes it hard (0:25 – 0:45)
 
-🎬 **SHOW:** a simple title card (or bullet points typed in an editor):
+🎬 **SHOW:** type these three lines in your editor (or show them on a slide):
 ```
-1. Messy delivery   → out of order, duplicates, missing events
-2. English rules    → must become exact, deterministic logic
-3. Money            → balances, holds, freezes, analyst verdicts, always exact
+1. Messy delivery
+2. Rules written in English
+3. Money that must always be exact
 ```
 
 🎙 **SAY:**
-> "We saw three hard problems. First, delivery is messy. Second, the rules are human
-> sentences that must become exact logic, with no guessing. Third, the money: every
-> balance, hold and freeze must be exactly right, even when 30 requests hit the same
-> night at once. Let me show how we solved each one."
+> "When we read the problem, we saw three hard parts.
+> One, the events arrive in a mess.
+> Two, the rules are sentences, not code.
+> And three, the money. Every balance, every hold, every freeze has to be exactly
+> right, even when thirty requests hit the same night at the same moment.
+> Let me show you how we handled each one."
 
 ---
 
-## Scene 3: Architecture ⏱ 0:50 – 1:30
+## Scene 3: How it's built (0:45 – 1:25)
 
-🎬 **SHOW:** this diagram (paste it in the editor or draw it):
+🎬 **SHOW:** this diagram (paste it in the editor):
 ```
 POST /decide
-   │ 1. validate   → 400 MALFORMED_JSON / MISSING_FIELD / INVALID_FIELD / UNKNOWN_TYPE
+   │ check the request first (bad input → 400 straight away)
    ▼
-Session manager  → one Session per session_id, each with its own lock
-   │ 2. reorder buffer: seq N+1 waits for seq N, or N is given up after gap_timeout
+one Session per night, each with its own lock
+   │ reorder buffer: wait for the missing seq, or give it up after the timeout
    ▼
-Decision pipeline (§10.2)
-   money in → frozen? → enough funds? → RULE ENGINE → hold capacity → freeze → apply
+decision steps: money in → frozen? → enough money? → RULES → hold limit → freeze → apply
    ▼
-JSON response ─────► PostgreSQL write-behind (append-only audit log, restore on restart)
+answer ─────► saved to PostgreSQL in the background
 ```
 
 🎙 **SAY:**
-> "Every request goes through one path. We validate it first, so a bad event gets its
-> 400 immediately and never blocks the night.
+> "Here's the big picture.
 >
-> Each night is a **Session** in memory with its own lock. Different nights run in
-> parallel, but inside one night events are processed **one at a time, in seq
-> order**. That single design choice removes double spending and race conditions:
-> there is only ever one writer per night.
+> First, we check the request. If it's broken, it gets its error right away and it
+> never holds anything up.
 >
-> PostgreSQL is **write-behind**. Every event, answer, ruleset and ledger movement is
-> stored in append-only tables, but no request waits for the database. If the server
-> restarts, we replay the log and every night comes back exactly as it was."
+> Then, each night lives in memory as its own session, with its own lock. So
+> different nights run side by side, but inside one night we handle events strictly
+> one at a time, in order. That one decision is what keeps the money safe. There's
+> never two things changing the same balance at once.
+>
+> And everything is saved to PostgreSQL in the background, so no request ever waits
+> for the database. If the server restarts, it reloads every night exactly where it
+> left off."
 
 ---
 
-## Scene 4: Messy delivery, live demo ⏱ 1:30 – 2:10
+## Scene 4: Messy delivery (1:25 – 2:05)
 
-🎬 **SHOW:** run the dropped-events night and point at the `STALE_SEQ` lines
-(the description at the top explains the scenario):
+🎬 **SHOW:** run this and scroll slowly. Point at seq 4 (answered after 1.5 s) and
+at the `STALE_SEQ` line:
 ```sh
 go run -tags inproc ./cmd/replay -inproc -v testdata/nights/syn_02_dropped_events.json | less
 ```
-Then the duplicates night, and point at a repeated reply and a `PAYLOAD_MISMATCH`:
+Then this one, and point at a repeated answer and a `PAYLOAD_MISMATCH`:
 ```sh
 go run -tags inproc ./cmd/replay -inproc -v testdata/nights/syn_03_duplicates.json | less
 ```
 
 🎙 **SAY:**
-> "Here is a night with dropped and late events. Seq 3 never arrives, so when seq 4
-> comes in it waits in a **reorder buffer**. You can see it: seq 4 is answered after
-> exactly 1.5 seconds, the night's `gap_timeout_ms`. Then we give seq 3 up and move on.
-> When the lost seq 3 finally shows up, it gets **409 STALE_SEQ**, with no effect on
-> the money.
+> "So what happens when things go wrong? In this night, seq 3 just never shows up.
+> When seq 4 comes in, it waits, and you can see it's answered after exactly
+> one and a half seconds. That's the night's gap timeout. Then we give up on seq 3
+> and keep going. And when seq 3 finally turns up late, it gets a 409 STALE_SEQ, and
+> it doesn't touch the money.
 >
-> Duplicates are matched on a hash of the payload without `received_at`. The same
-> payload gets back **the exact bytes of the first answer**, even if the rules have
-> changed since. A changed payload gets **409 PAYLOAD_MISMATCH**."
+> Duplicates work the same way. If the exact same event comes twice, you get the exact
+> same answer back, even if the rules changed in between. But if someone sends the
+> same seq with different content, that's a PAYLOAD_MISMATCH."
 
 ---
 
-## Scene 5: English → rules, the heart of the project ⏱ 2:10 – 3:25
+## Scene 5: Turning English into rules (2:05 – 3:15)
 
-🎬 **SHOW:** run the compiler on a real rule:
+🎬 **SHOW:** run them one by one and give each output a second:
 ```sh
 echo "If the customer has failed to log in 2 or more times in the 45 minutes before this event, and their SIM was swapped 60 minutes ago or less, hold it for the analysts as an account takeover, and keep checking the rest." | go run ./cmd/probe
 ```
-Then a tricky one:
 ```sh
 echo "If it is not the case that all of these are true: the amount is less than 100 Taka, the customer is a student, and it was sent by RTGS, then hold it for the analysts as mule activity and keep checking the rest." | go run ./cmd/probe
 ```
-Then one with an undefined fact:
 ```sh
 echo "If the customer's risk score is more than 80, decline it as an account takeover and don't check any further rules." | go run ./cmd/probe
 ```
 
 🎙 **SAY:**
-> "This is the heart of the project. The risk desk writes rules in English, and we
-> compile them with a **deterministic compiler**: no AI, no guessing. The same
-> sentence always gives the same rule, in under a millisecond.
+> "This is the part we're most proud of. The risk desk writes rules in normal English,
+> and we wrote our own compiler that turns them into exact rules. No guessing, and the
+> same sentence always gives the same rule.
 >
-> *(first output)* Each phrase is matched to the spec's keyword table by its
-> **signature**: which events it counts, for which key, over which window, and whether
-> this event counts. That is how we separate near-twins like `f.payers_60m` and
-> `f.senders_to_cp_60m`, which differ only in whether the current transfer is
-> included.
+> *(first one)* Look at this one. 'Failed to log in, 2 or more times, in 45 minutes'
+> becomes exactly the right feature. We match each phrase to the spec's keyword table
+> by what it really means: which events, for whom, over what time window. That's how
+> we tell apart features that look almost identical.
 >
-> *(second output)* Grouping words like 'it is not the case that all of these' wrap
-> exactly the group they cover.
+> *(second one)* This one's tricky. 'It is not the case that all of these are true'
+> has to wrap the whole group, and it does.
 >
-> *(third output)* A 'risk score' is not in the spec, so it becomes a **missing**
-> fact and the condition is false. We never map it to the nearest feature.
+> *(third one)* And here's a trap. A 'risk score' doesn't exist in the spec. So
+> instead of guessing the closest thing, we mark it as missing, and the rule simply
+> doesn't fire. That's exactly what the spec asks for.
 >
-> And for the rare sentence our parser can't read, we added a **safety net**: an AI
-> fallback, DeepSeek through OpenRouter, which the spec explicitly allows. It is only
-> ever asked about sentences the parser rejects, so it can never change a rule we
-> already understand. It has a 4-second limit, and every answer is checked strictly
-> against the keyword table, so an invented fact is thrown away. Answers are cached in
-> Postgres, so the same sentence always gets the same rule, even after a restart. If
-> the AI fails, we skip just that one rule and keep the rest live."
+> And for the odd sentence our parser can't read at all, we added a safety net: an AI
+> fallback, which the spec allows. It only ever sees sentences our parser gave up on.
+> Every answer it gives is checked strictly, and if anything looks wrong, we throw it
+> away. If it fails, we skip just that one rule, and the rest keep working."
 
 ---
 
-## Scene 6: Money and facts ⏱ 3:25 – 3:50
+## Scene 6: The money (3:15 – 3:40)
 
-🎬 **SHOW:** `internal/features/features.go` (scroll the feature table), then one
-Night 0 response from the `-v` output showing `decision`, `reasons` and `facts`.
+🎬 **SHOW:** scroll through `internal/features/features.go` (the feature table), then
+show one Night 0 answer from the `-v` output with its `decision`, `reason_codes` and
+`facts`.
 
 🎙 **SAY:**
-> "All **49 features** live in one data table: event types, key, window, filter,
-> aggregation, and whether the current event counts. One generic function computes all
-> of them, and each has its own table-driven test.
+> "All 49 features from the spec live in one table: which events they count, the
+> time window, the filters. One small function works them all out.
 >
-> The money follows section 10.2 step by step. Deposits are always credited. Frozen
-> accounts and insufficient funds are declined before the rules run. A HOLD reserves
-> the money and uses up this Dhaka hour's analyst capacity. Analyst verdicts release
-> or capture it, and a FRAUD verdict marks the payee as confirmed fraud. Every answer
-> shows its `facts`: exactly what the rules read, `null` when missing."
+> The money follows the spec step by step. Money coming in is always credited.
+> Frozen accounts and empty balances are declined before the rules even run. A hold
+> puts the money aside and uses up one of that hour's analyst slots. And when an
+> analyst says fraud or legit, we release or capture the money.
+>
+> And every answer shows its facts, exactly what the rules looked at, so you can see
+> why it decided what it did."
 
 ---
 
-## Scene 7: Proof and security ⏱ 3:50 – 4:30
+## Scene 7: Did it actually work? (3:40 – 4:20)
 
-🎬 **SHOW:** run both, and let the green output sit on screen for a second.
-Optionally also show `CHANGELOG.md` → 0.4.0 (the review and security fixes):
+🎬 **SHOW:** run both, and let the green output sit for a second:
 ```sh
 go test -race ./...
 go run -tags inproc ./cmd/replay -inproc testdata/nights/*.json testdata/grader_live/*.json
 ```
 
 🎙 **SAY:**
-> "We spent about half our time on testing. Besides Night 0, we wrote **18 synthetic
-> nights**, and a grader-style audit added 5 more, with hand-calculated answers for every edge case we could find: waves,
-> drops, duplicates, every error code, hold capacity, freezes, verdicts, internal
-> transfers, rule changes mid-night and undefined facts.
+> "Honestly, testing took about half our time. Apart from Night 0, we built our own
+> test nights, each one with answers we worked out by hand from the spec. Out of
+> order, dropped events, duplicates, every error, hold limits, freezes, analyst
+> verdicts, rule changes in the middle of the night.
 >
-> That's **24 nights and about 3,200 checks, all passing**, locally and against the
-> live HTTPS server. Everything runs under Go's race detector. In a Linux load test we
-> handled about **80,000 requests per second with zero errors**.
+> That's 24 nights and over 3,000 checks, and they all pass, here and on the live
+> server. It all runs under Go's race detector, and in a load test it handled around
+> 80,000 requests a second without a single error.
 >
-> Then we attacked our own code. An **independent reviewer** checked everything
-> against the spec, and a **grader-style audit** tried hackathon tricks: malformed
-> JSON, bursts of concurrent duplicates, timing boundaries, and about **550 reworded
-> rules**. Every compiler issue it found is fixed and locked in as a hard test.
->
-> A **security audit** went further. A single request with a huge sequence jump could
-> have exhausted memory, and an enormous rule text could have tied up the CPU. Both are
-> now bounded, and we tested prompt-injection attacks on the AI fallback: it refuses
-> them, and the API key never leaves the server."
+> We also tried hard to break it ourselves. A spec review, a grader-style attack with
+> hundreds of reworded rules, and a security audit. Everything they found, we fixed,
+> and turned into a test so it can't come back."
 
 ---
 
-## Scene 8: Close ⏱ 4:30 – 4:45
+## Scene 8: Wrap up (4:20 – 4:35)
 
 🎬 **SHOW:** README → "Spec ambiguities and how we resolved them".
 
 🎙 **SAY:**
-> "Where the spec was silent, we made one clear choice and wrote it down. For
-> example, when several rules match, the strictest decision wins and only the winning
-> rules' reasons are reported, which the organisers later confirmed. It's all in the
-> README.
+> "Wherever the spec left something open, we made one clear choice and wrote it down
+> right here. And when the organisers clarified how multiple matching rules work, we
+> updated it to match.
 >
-> Exact rules. Correct money. Messy delivery handled. That's Night Watch, from team
-> **level_zero**. Thank you!"
+> So that's Night Watch: exact rules, correct money, and messy delivery handled.
+> Thanks for watching, from team level_zero!"
 
 ---
 
-## Optional: 60-second version (if a short cut is needed)
-1. **(0–10s)** Hook: "Night Watch decides every Byte City payment in real time." Show the `/health` call.
-2. **(10–25s)** One lock per night, a reorder buffer, write-behind Postgres. Show the diagram.
-3. **(25–45s)** The deterministic English compiler, undefined → missing, and the validated AI fallback for the rare sentence it can't read. Show the probe on the risk-score rule.
-4. **(45–60s)** 24 nights and about 3,200 checks passing, race-free, about 80k req/s, three independent audits (spec, grader, security). Show the replay output.
+## Short version (about 60 seconds, if you need it)
+1. **Hello:** "Night Watch decides every Byte City payment in real time." Show `/health`.
+2. **How:** one lock per night, a reorder buffer for messy delivery, saved to Postgres in the background. Show the diagram.
+3. **Rules:** our own English-to-rule compiler; things the spec doesn't define are treated as missing, never guessed; an AI safety net that's checked strictly. Show the risk-score demo.
+4. **Proof:** 24 nights, over 3,000 checks, all passing. Show the replay output.
 
 ## Recording tips
-- Hide anything personal: notifications, other tabs, SSH hosts, email.
-- If a demo command scrolls too fast, pipe it to `| less` and page through.
-- Record each scene separately and join them; it's easier to redo one mistake.
-- Talk to one person, not to "the judges". Keep it calm and clear.
+- **Cmd + Shift + 5 → Options → Microphone → MacBook Microphone → Record.**
+- Record 10 seconds first and play it back to check your voice.
+- If you stumble, just pause and say the sentence again. You can cut it later, or leave it in; it's fine.
+- Smile a little when you talk. It really does change how it sounds.
