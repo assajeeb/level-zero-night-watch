@@ -1,0 +1,72 @@
+// Command server runs the Night Watch service.
+package main
+
+import (
+	"context"
+	"errors"
+	"log"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/assajeeb/nightwatch/internal/api"
+	"github.com/assajeeb/nightwatch/internal/session"
+	"github.com/assajeeb/nightwatch/internal/store"
+)
+
+func main() {
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	var sink store.Sink = store.NopSink{}
+	var pg *store.Postgres
+	if dsn := os.Getenv("DATABASE_URL"); dsn != "" {
+		octx, cancel := context.WithTimeout(ctx, 30*time.Second)
+		p, err := store.Open(octx, dsn)
+		cancel()
+		if err != nil {
+			log.Printf("postgres unavailable, running in-memory only: %v", err)
+		} else {
+			pg, sink = p, p
+		}
+	}
+	m := session.NewManager(sink)
+	if pg != nil {
+		lctx, cancel := context.WithTimeout(ctx, 60*time.Second)
+		logs, err := pg.LoadAll(lctx)
+		cancel()
+		if err != nil {
+			log.Printf("restore failed (continuing empty): %v", err)
+		} else {
+			m.Restore(logs)
+		}
+	}
+
+	srv := &http.Server{
+		Addr:              ":" + port,
+		Handler:           api.NewHandler(m),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       120 * time.Second,
+	}
+	go func() {
+		log.Printf("night watch listening on :%s", port)
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Fatal(err)
+		}
+	}()
+	<-ctx.Done()
+	sctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	_ = srv.Shutdown(sctx)
+	if pg != nil {
+		pg.Close(sctx)
+	}
+}

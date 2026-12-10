@@ -1,0 +1,324 @@
+package rules
+
+import (
+	"fmt"
+	"sort"
+	"strings"
+
+	"golang.org/x/text/unicode/norm"
+)
+
+// Lookup returns a fact's value in the normalised value space
+// (nil = missing/null, bool, int64, float64, string, []any, map[string]any).
+type Lookup func(fact string) any
+
+// Result is the outcome of evaluating a ruleset on one event (pipeline step 4).
+type Result struct {
+	Decision string
+	Reasons  []string
+	Matched  []string
+	Freeze   bool // a matched DECLINE rule had freeze:true
+}
+
+var severity = map[string]int{Approve: 0, Hold: 1, Decline: 2}
+
+// Evaluate runs the enabled rules in order (priority asc, id code-point asc).
+//
+// Combination of several matches (the spec is silent; documented decision):
+// final decision = strictest matched decision (DECLINE > HOLD > APPROVE);
+// reasons = matched rules' reasons in evaluation order, de-duplicated, NONE
+// dropped unless it is the only reason. No match → the ruleset default.
+func Evaluate(rs *Ruleset, get Lookup) Result {
+	res := Result{Matched: []string{}}
+	if rs == nil {
+		return res
+	}
+	var decision string
+	seen := map[string]bool{}
+	for i := range rs.Rules {
+		r := &rs.Rules[i]
+		if !r.Enabled {
+			continue
+		}
+		if !EvalCond(r.When, get) {
+			continue
+		}
+		res.Matched = append(res.Matched, r.ID)
+		if decision == "" || severity[r.Then.Decision] > severity[decision] {
+			decision = r.Then.Decision
+		}
+		if !seen[r.Then.Reason] {
+			seen[r.Then.Reason] = true
+			res.Reasons = append(res.Reasons, r.Then.Reason)
+		}
+		if r.Then.Decision == Decline && r.Then.Freeze {
+			res.Freeze = true
+		}
+		if r.Stop {
+			break
+		}
+	}
+	if decision == "" {
+		res.Decision = rs.Default.Decision
+		res.Reasons = []string{rs.Default.Reason}
+		return res
+	}
+	res.Decision = decision
+	var out []string
+	for _, r := range res.Reasons {
+		if r != "NONE" {
+			out = append(out, r)
+		}
+	}
+	if len(out) == 0 {
+		out = []string{"NONE"}
+	}
+	res.Reasons = out
+	return res
+}
+
+// EvalCond evaluates a condition. Never errors: anything odd is false.
+func EvalCond(c Cond, get Lookup) bool {
+	switch c.Kind {
+	case KindAll:
+		for _, k := range c.Kids {
+			if !EvalCond(k, get) {
+				return false
+			}
+		}
+		return true
+	case KindAny:
+		for _, k := range c.Kids {
+			if EvalCond(k, get) {
+				return true
+			}
+		}
+		return false
+	case KindNot:
+		if len(c.Kids) != 1 {
+			return false
+		}
+		return !EvalCond(c.Kids[0], get)
+	case KindLeaf:
+		var v any
+		if !strings.HasPrefix(c.Fact, UndefinedFact) {
+			v = get(c.Fact)
+		}
+		return evalLeaf(c.Op, v, c.Value)
+	}
+	return false
+}
+
+type jsonType int
+
+const (
+	tNull jsonType = iota
+	tBool
+	tNum
+	tStr
+	tArr
+	tObj
+)
+
+func typeOf(v any) jsonType {
+	switch v.(type) {
+	case nil:
+		return tNull
+	case bool:
+		return tBool
+	case int64, float64, int:
+		return tNum
+	case string:
+		return tStr
+	case []any:
+		return tArr
+	}
+	return tObj
+}
+
+// numCmp compares two numbers; ok=false if either is not a number.
+func numCmp(a, b any) (int, bool) {
+	ai, aInt := a.(int64)
+	bi, bInt := b.(int64)
+	if aInt && bInt {
+		switch {
+		case ai < bi:
+			return -1, true
+		case ai > bi:
+			return 1, true
+		}
+		return 0, true
+	}
+	af, ok1 := toFloat(a)
+	bf, ok2 := toFloat(b)
+	if !ok1 || !ok2 {
+		return 0, false
+	}
+	switch {
+	case af < bf:
+		return -1, true
+	case af > bf:
+		return 1, true
+	}
+	return 0, true
+}
+
+func toFloat(v any) (float64, bool) {
+	switch t := v.(type) {
+	case int64:
+		return float64(t), true
+	case float64:
+		return t, true
+	case int:
+		return float64(t), true
+	}
+	return 0, false
+}
+
+// jsonEqual: same JSON type and equal value (scalars only; containers never equal).
+func jsonEqual(a, b any) bool {
+	ta, tb := typeOf(a), typeOf(b)
+	if ta != tb {
+		return false
+	}
+	switch ta {
+	case tBool:
+		return a.(bool) == b.(bool)
+	case tStr:
+		return a.(string) == b.(string)
+	case tNum:
+		c, ok := numCmp(a, b)
+		return ok && c == 0
+	}
+	return false
+}
+
+func evalLeaf(op string, fact, val any) bool {
+	if op == "is_missing" {
+		return fact == nil
+	}
+	if fact == nil {
+		return false
+	}
+	switch op {
+	case "eq":
+		return jsonEqual(fact, val)
+	case "neq":
+		if typeOf(fact) != typeOf(val) || typeOf(fact) == tArr || typeOf(fact) == tObj {
+			return false
+		}
+		return !jsonEqual(fact, val)
+	case "gt", "gte", "lt", "lte":
+		if typeOf(fact) != tNum || typeOf(val) != tNum {
+			return false
+		}
+		c, ok := numCmp(fact, val)
+		if !ok {
+			return false
+		}
+		switch op {
+		case "gt":
+			return c > 0
+		case "gte":
+			return c >= 0
+		case "lt":
+			return c < 0
+		}
+		return c <= 0
+	case "in", "not_in":
+		arr, ok := val.([]any)
+		if !ok {
+			return false
+		}
+		if t := typeOf(fact); t == tArr || t == tObj {
+			return false
+		}
+		found := false
+		for _, e := range arr {
+			if jsonEqual(fact, e) {
+				found = true
+				break
+			}
+		}
+		if op == "in" {
+			return found
+		}
+		return !found
+	case "contains_any":
+		s, ok := fact.(string)
+		if !ok {
+			return false
+		}
+		arr, ok := val.([]any)
+		if !ok {
+			return false
+		}
+		hay := strings.ToLower(norm.NFC.String(s))
+		for _, e := range arr {
+			es, ok := e.(string)
+			if !ok {
+				continue
+			}
+			if strings.Contains(hay, strings.ToLower(norm.NFC.String(es))) {
+				return true
+			}
+		}
+		return false
+	}
+	return false
+}
+
+// FactsRead returns every graded fact (built-in or f.*) read by enabled rules,
+// in first-read order.
+func FactsRead(rules []CompiledRule) []string {
+	seen := map[string]bool{}
+	var out []string
+	var walk func(c Cond)
+	walk = func(c Cond) {
+		if c.Kind == KindLeaf {
+			if IsGradedFact(c.Fact) && !seen[c.Fact] {
+				seen[c.Fact] = true
+				out = append(out, c.Fact)
+			}
+			return
+		}
+		for _, k := range c.Kids {
+			walk(k)
+		}
+	}
+	for _, r := range rules {
+		if r.Enabled {
+			walk(r.When)
+		}
+	}
+	return out
+}
+
+// CompileRuleset compiles every rule text. Any enabled rule failing to compile
+// fails the whole ruleset (→ 422). A disabled rule that fails is kept as a
+// never-matching rule: it is skipped anyway.
+func CompileRuleset(raw RawRuleset) (*Ruleset, error) {
+	rs := &Ruleset{Version: raw.Version, Default: raw.Default}
+	for _, r := range raw.Rules {
+		c, err := CompileText(r.Text)
+		if err != nil {
+			if r.Enabled {
+				return nil, fmt.Errorf("rule %s: %w", r.ID, err)
+			}
+			c = Compiled{When: Any(), Then: Then{Decision: Approve, Reason: "NONE"}}
+		}
+		rs.Rules = append(rs.Rules, CompiledRule{ID: r.ID, Priority: r.Priority, Enabled: r.Enabled, Compiled: c})
+	}
+	sort.SliceStable(rs.Rules, func(i, j int) bool {
+		a, b := rs.Rules[i], rs.Rules[j]
+		if a.Priority != b.Priority {
+			return a.Priority < b.Priority
+		}
+		return a.ID < b.ID // Go string comparison is byte-wise = code-point order for UTF-8
+	})
+	if rs.Rules == nil {
+		rs.Rules = []CompiledRule{}
+	}
+	rs.Facts = FactsRead(rs.Rules)
+	return rs, nil
+}

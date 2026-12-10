@@ -1,0 +1,6 @@
+/nightwatch
+/server
+*.test
+*.out
+.env
+.DS_Store
