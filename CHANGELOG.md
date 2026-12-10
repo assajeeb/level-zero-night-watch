@@ -2,6 +2,17 @@
 
 ## [0.4.0] - 2026-12-10 (final, before submission)
 
+### Security (from the security audit)
+- A far-ahead `seq` no longer walks every missing integer: gaps over 4096 jump to the
+  next buffered seq (one give-up row). Before, one ~500-byte request could exhaust memory.
+- The idle-session janitor skips busy sessions (`TryLock`) instead of blocking every request.
+- Compile cost is bounded: a rule text over 8 KiB, or over 64 KiB of text per ruleset, is
+  skipped (never sent to the fallback). The longest sample rule is 1.3 KB.
+- Restore lifts the 5 s statement timeout for its one large read, so a restart after many
+  hours of traffic cannot silently start empty.
+- AI fallback: at most 8 calls per ruleset, a negative cache for unusable replies, and a
+  4 KiB text cap.
+
 ### Added (AI fallback)
 - Optional AI fallback compiler (`internal/llm`, OpenRouter), asked only for enabled rule
   texts the deterministic compiler rejects. Calls for one ruleset run concurrently with

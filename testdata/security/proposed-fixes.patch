@@ -1,0 +1,77 @@
+--- a/internal/session/manager.go
++++ b/internal/session/manager.go
+@@ -242,6 +242,9 @@
+ 	s.drainLocked()
+ }
+ 
++// maxGapWalk: gaps up to this size are given up seq by seq (as before).
++const maxGapWalk = 4096
++
+ // giveUpBelowLocked walks [next, upto): buffered events are processed,
+ // missing ones are given up.
+ func (s *Session) giveUpBelowLocked(upto int64) {
+@@ -252,6 +255,21 @@
+ 			s.next++
+ 			close(pd.done)
+ 			continue
++		}
++		// Large gap: do not walk every integer. Jump to the next buffered
++		// seq (or upto) and record one give-up for the last skipped seq;
++		// everything below s.next that is not in done is STALE anyway, and
++		// Restore advances next from that single row.
++		if uint64(upto)-uint64(s.next) > maxGapWalk {
++			target := upto
++			for q := range s.pending {
++				if q > s.next && q < target {
++					target = q
++				}
++			}
++			if uint64(target)-uint64(s.next) > maxGapWalk {
++				s.next = target - 1
++			}
+ 		}
+ 		s.givenUp[s.next] = true
+ 		s.procOrder++
+@@ -284,7 +302,9 @@
+ 	defer m.mu.Unlock()
+ 	n := 0
+ 	for id, s := range m.sessions {
+-		s.mu.Lock()
++		if !s.mu.TryLock() { // busy right now, so not idle; never wait while holding m.mu
++			continue
++		}
+ 		drop := len(s.pending) == 0 && s.lastSeen.Before(cutoff)
+ 		s.mu.Unlock()
+ 		if drop {
+--- a/internal/rules/eval.go
++++ b/internal/rules/eval.go
+@@ -307,7 +307,13 @@
+ 	comps := make([]Compiled, len(raw.Rules))
+ 	errs := make([]error, len(raw.Rules))
+ 	var retry []int
++	budget := maxRulesetText
+ 	for i, r := range raw.Rules {
++		if len(r.Text) > maxRuleText || len(r.Text) > budget {
++			errs[i] = errTextTooLong // bounded compile cost; never sent to the fallback
++			continue
++		}
++		budget -= len(r.Text)
+ 		comps[i], errs[i] = compileOne(r.Text)
+ 		if errs[i] != nil && r.Enabled {
+ 			retry = append(retry, i)
+@@ -356,6 +362,15 @@
+ 	return rs, nil
+ }
+ 
++// Abuse bounds on compile work (the parser is super-linear in text length).
++// The longest rule in the sample nights is 1270 bytes; a ruleset has ~6 rules.
++const (
++	maxRuleText    = 8 << 10  // bytes per rule text
++	maxRulesetText = 64 << 10 // bytes of rule text compiled per ruleset
++)
++
++var errTextTooLong = errors.New("compile: rule text too long")
++
+ // compileOne never lets a compiler panic escape.
+ // errFallback marks a rule compiled by the fallback (not an error).
+ var errFallback = errors.New("compiled by fallback")

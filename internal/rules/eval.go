@@ -307,9 +307,15 @@ func CompileRuleset(raw RawRuleset) (*Ruleset, error) {
 	comps := make([]Compiled, len(raw.Rules))
 	errs := make([]error, len(raw.Rules))
 	var retry []int
+	budget := maxRulesetText
 	for i, r := range raw.Rules {
+		if len(r.Text) > maxRuleText || len(r.Text) > budget {
+			errs[i] = errTextTooLong // bounded compile cost; never sent to the fallback
+			continue
+		}
+		budget -= len(r.Text)
 		comps[i], errs[i] = compileOne(r.Text)
-		if errs[i] != nil && r.Enabled {
+		if errs[i] != nil && r.Enabled && len(retry) < maxFallbackPerRuleset {
 			retry = append(retry, i)
 		}
 	}
@@ -355,6 +361,18 @@ func CompileRuleset(raw RawRuleset) (*Ruleset, error) {
 	rs.Facts = FactsRead(rs.Rules)
 	return rs, nil
 }
+
+// Abuse bounds on compile work (the parser is super-linear in text length).
+// The longest rule in the sample nights is 1270 bytes; a ruleset has ~6 rules.
+const (
+	maxRuleText    = 8 << 10  // bytes per rule text
+	maxRulesetText = 64 << 10 // bytes of rule text compiled per ruleset
+	// maxFallbackPerRuleset bounds AI calls one request can trigger, so one
+	// client cannot use up the shared rate limit for everyone else.
+	maxFallbackPerRuleset = 8
+)
+
+var errTextTooLong = errors.New("compile: rule text too long")
 
 // compileOne never lets a compiler panic escape.
 // errFallback marks a rule compiled by the fallback (not an error).

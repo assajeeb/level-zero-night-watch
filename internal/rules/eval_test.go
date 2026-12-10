@@ -2,6 +2,9 @@ package rules
 
 import (
 	"encoding/json"
+	"fmt"
+	"strings"
+	"time"
 	"reflect"
 	"testing"
 )
@@ -133,5 +136,22 @@ func TestUncompilableRuleIsSkippedNotFatal(t *testing.T) {
 	res := Evaluate(rs, facts(map[string]any{"event.amount": int64(150)}))
 	if res.Decision != "HOLD" || len(res.Matched) != 1 || res.Matched[0] != "OK" {
 		t.Fatalf("%+v", res)
+	}
+}
+
+func TestCompileRulesetBoundsHugeText(t *testing.T) {
+	huge := "If " + strings.Repeat("the amount is 5 or more and ", 30000) + "the amount is 5 or more, hold it for the analysts as mule activity and keep checking the rest."
+	raw := RawRuleset{Version: "V", Default: Default{"APPROVE", "NONE"}}
+	for i := 0; i < 4; i++ {
+		raw.Rules = append(raw.Rules, RawRule{ID: fmt.Sprintf("H%d", i), Priority: 1, Enabled: true, Text: huge})
+	}
+	raw.Rules = append(raw.Rules, RawRule{ID: "OK", Priority: 2, Enabled: true, Text: "If the amount is 100 or more, hold it as mule activity and keep checking the rest."})
+	start := time.Now()
+	rs, err := CompileRuleset(raw)
+	if err != nil || len(rs.Failed) != 4 {
+		t.Fatalf("err=%v failed=%v", err, rs.Failed)
+	}
+	if d := time.Since(start); d > time.Second {
+		t.Fatalf("took %v", d)
 	}
 }

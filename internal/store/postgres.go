@@ -371,7 +371,17 @@ func ts(t time.Time) any {
 // LoadAll returns every session's processing log: events and give-ups merged
 // in proc_order. Payloads are the exact bytes originally submitted.
 func (p *Postgres) LoadAll(ctx context.Context) ([]SessionLog, error) {
-	rows, err := p.pool.Query(ctx, `
+	// The pool's 5 s statement_timeout protects the hot path; a full restore
+	// after many hours of traffic may need longer, so lift it for this read.
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("store: load begin: %w", err)
+	}
+	defer tx.Rollback(ctx) //nolint:errcheck // read-only
+	if _, err := tx.Exec(ctx, `SET LOCAL statement_timeout = 0`); err != nil {
+		return nil, fmt.Errorf("store: load timeout: %w", err)
+	}
+	rows, err := tx.Query(ctx, `
 		SELECT session_id, proc_order, seq, false AS given_up, payload_raw FROM events
 		UNION ALL
 		SELECT session_id, proc_order, seq, true, NULL FROM give_ups

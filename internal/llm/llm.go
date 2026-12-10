@@ -42,6 +42,7 @@ type Client struct {
 
 	mu          sync.Mutex
 	cache       map[string]rules.Compiled
+	rejected    map[string]bool // texts the model answered unusably (not timeouts)
 	inflight    map[string]chan struct{}
 	windowStart time.Time
 	windowCalls int
@@ -54,6 +55,7 @@ func New(key, model, url string, timeout time.Duration) *Client {
 		key: key, model: model, url: url, timeout: timeout,
 		hc:       &http.Client{Timeout: timeout + time.Second},
 		cache:    map[string]rules.Compiled{},
+		rejected: map[string]bool{},
 		inflight: map[string]chan struct{}{},
 	}
 }
@@ -80,7 +82,7 @@ func (c *Client) Load(m map[string]json.RawMessage) {
 // Limits against abuse: a client could flood rulesets with unique texts the
 // parser rejects, to burn API credit or slow its own night down.
 const (
-	maxTextLen    = 1500 // a desk rule is a few hundred characters
+	maxTextLen    = 4096 // a desk rule is a few hundred characters
 	maxPerMinute  = 60
 	maxPerProcess = 2000 // about $2 of credit at current prices
 )
@@ -112,7 +114,7 @@ func (c *Client) Compile(text string) (rules.Compiled, bool) {
 			c.mu.Unlock()
 			return comp, true
 		}
-		if c.offline.Load() {
+		if c.offline.Load() || c.rejected[text] {
 			c.mu.Unlock()
 			return rules.Compiled{}, false
 		}
@@ -143,6 +145,8 @@ func (c *Client) Compile(text string) (rules.Compiled, bool) {
 		c.mu.Lock()
 		if err == nil {
 			c.cache[text] = comp
+		} else if errors.Is(err, errRejected) {
+			c.rejected[text] = true // same text, same model: don't pay again
 		}
 		delete(c.inflight, text)
 		close(ch)
@@ -217,22 +221,25 @@ func sanitize(text string) string {
 	return strings.ReplaceAll(text, "</rule_text>", "< /rule_text>")
 }
 
+// errRejected marks a reply the model gave but that cannot be used.
+var errRejected = errors.New("reply rejected")
+
 // parse extracts and validates the rule JSON from the model's reply.
 func parse(content string) (rules.Compiled, json.RawMessage, error) {
 	a, b := strings.Index(content, "{"), strings.LastIndex(content, "}")
 	if a < 0 || b <= a {
-		return rules.Compiled{}, nil, errors.New("no JSON object in reply")
+		return rules.Compiled{}, nil, fmt.Errorf("%w: no JSON object", errRejected)
 	}
 	raw := json.RawMessage(content[a : b+1])
 	var comp rules.Compiled
 	if err := json.Unmarshal(raw, &comp); err != nil {
-		return rules.Compiled{}, nil, fmt.Errorf("reply JSON: %w", err)
+		return rules.Compiled{}, nil, fmt.Errorf("%w: bad JSON", errRejected)
 	}
 	if comp.When.Kind == "" {
-		return rules.Compiled{}, nil, errors.New("reply has no condition")
+		return rules.Compiled{}, nil, fmt.Errorf("%w: no condition", errRejected)
 	}
 	if err := rules.Validate(comp); err != nil {
-		return rules.Compiled{}, nil, fmt.Errorf("reply rejected: %w", err)
+		return rules.Compiled{}, nil, fmt.Errorf("%w: invalid rule", errRejected)
 	}
 	norm, _ := json.Marshal(comp)
 	return comp, norm, nil

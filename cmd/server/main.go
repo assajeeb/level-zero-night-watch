@@ -44,7 +44,7 @@ func main() {
 		fb.SetOffline(true) // restore reproduces past answers from the cache only
 	}
 	if pg != nil {
-		lctx, cancel := context.WithTimeout(ctx, 60*time.Second)
+		lctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 		logs, err := pg.LoadAll(lctx)
 		cancel()
 		if err != nil {

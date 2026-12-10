@@ -242,6 +242,9 @@ func (s *Session) onGapTimeout() {
 	s.drainLocked()
 }
 
+// maxGapWalk: gaps up to this size are given up seq by seq (as before).
+const maxGapWalk = 4096
+
 // giveUpBelowLocked walks [next, upto): buffered events are processed,
 // missing ones are given up.
 func (s *Session) giveUpBelowLocked(upto int64) {
@@ -252,6 +255,21 @@ func (s *Session) giveUpBelowLocked(upto int64) {
 			s.next++
 			close(pd.done)
 			continue
+		}
+		// Large gap: do not walk every integer. Jump to the next buffered
+		// seq (or upto) and record one give-up for the last skipped seq;
+		// everything below s.next that is not in done is STALE anyway, and
+		// Restore advances next from that single row.
+		if uint64(upto)-uint64(s.next) > maxGapWalk {
+			target := upto
+			for q := range s.pending {
+				if q > s.next && q < target {
+					target = q
+				}
+			}
+			if uint64(target)-uint64(s.next) > maxGapWalk {
+				s.next = target - 1
+			}
 		}
 		s.givenUp[s.next] = true
 		s.procOrder++
@@ -284,7 +302,9 @@ func (m *Manager) EvictIdle(idle time.Duration) int {
 	defer m.mu.Unlock()
 	n := 0
 	for id, s := range m.sessions {
-		s.mu.Lock()
+		if !s.mu.TryLock() { // busy right now, so not idle; never wait while holding m.mu
+			continue
+		}
 		drop := len(s.pending) == 0 && s.lastSeen.Before(cutoff)
 		s.mu.Unlock()
 		if drop {
