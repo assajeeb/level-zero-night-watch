@@ -1,0 +1,25 @@
+Hold it for the analysts as a social engineering scam and keep checking the rest when any one of these is true: both the customer is aged 60 or more and the payee is new, or the transfer was sent by RTGS.
+If either the customer is an elderly customer or the customer is a student, and on top of that it is not the case that the payment was made in the customer's home city or district, hold it as a social engineering scam and keep checking the rest.
+Decline it as card testing and keep checking the rest when all of these are true: it is a card payment, the card was used online, and either the merchant's category is one of these: "GAMING", "CRYPTO" or the merchant's country is none of these: "BD".
+If the amount is -5 or less, approve it with no fraud reason and keep checking the rest.
+If the payee's account at the bank equals the string "7000", decline it as mule activity and keep checking the rest.
+If the event is a bill payment and the account has paid 3 or more bills in the 20 minutes before this one, hold it as mule activity and keep checking the rest.
+If the customer's average monthly outgoing amount is 0, hold it as a dormant reactivation and keep checking the rest.
+If the account was opened less than 30 days ago and the amount is 10000 Taka or more, hold it as mule activity and don't check any further rules.
+If the most recent transfer or MFS cash-out from this account had a memo that contains any of these, ignoring case: "urgent", hold it as a social engineering scam and keep checking the rest.
+If the number of MFS cash-outs this customer made in the 60 minutes before this one is 2 or more, and the largest MFS cash-out from this account in the 45 minutes before this one is 20000 Taka or more, decline it as mule activity and keep checking the rest.
+If the customer has logged in from 3 or more different devices in the 60 minutes before this event, hold it as an account takeover and keep checking the rest.
+If the total amount of transfers to payees this account had never paid before, in the 90 minutes before this one, is more than 100000 Taka, hold it as mule activity and keep checking the rest.
+If the customer's last successful login was 5 minutes ago or less and their last failed login was 10 minutes ago or less, hold it as an account takeover and keep checking the rest.
+If the last outgoing payment (a transfer, MFS cash-out, card payment or bill payment) from this account was 2 minutes ago or less, hold it with no fraud reason and keep checking the rest.
+If the account has made at least 5 outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 60 minutes before this one, hold it as mule activity and keep checking the rest.
+If the account sent 20000 Taka or more in outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 15 minutes before this one, hold it as mule activity and keep checking the rest.
+If the amount the customer sent by transfer, counting logins too, in the 60 minutes before this one totals 50000 Taka or more, hold it as mule activity and keep checking the rest.
+If the device used here was involved in 2 or more transfers or MFS cash-outs of at least 10000 Taka in the 60 minutes before this event, hold it as mule activity and keep checking the rest.
+If 2 or more failed logins came from this same device in the 30 minutes before this event, hold it as an account takeover and keep checking the rest.
+If the customer failed to log in 2 or more times in the 25 minutes before this one, hold it as an account takeover and keep checking the rest.
+If the biller category is "ELECTRICITY" and the entry was made at a point of sale, approve it with no fraud reason and keep checking the rest.
+If the payee account has received transfers from 2 or more different accounts in the 15 minutes before this one, including this transfer, hold it as mule activity and keep checking the rest.
+If the payee account has received transfers from 2 or more different accounts in the 30 minutes before this one, this transfer included, hold it as mule activity and keep checking the rest.
+If the largest card payment on this card in the 120 minutes before this one, including this one, is 5000 Taka or more and the largest card payment on this card in the 30 minutes before this one is 100 Taka or less, decline it as card testing and keep checking the rest.
+If the card has made 2 or more card payments in the 5 minutes before this one, or 3 or more in the 15 minutes before this one, hold it as card testing and keep checking the rest.
