@@ -81,10 +81,14 @@ JSON response ─────► PostgreSQL write-behind (append-only audit log,
 
 ## Scene 4: Messy delivery, live demo ⏱ 1:30 – 2:10
 
-🎬 **SHOW:** run this, then scroll slowly through the output, pointing at the
-reordered, `STALE_SEQ` and duplicate lines:
+🎬 **SHOW:** run the dropped-events night and point at the `STALE_SEQ` lines
+(the description at the top explains the scenario):
 ```sh
-go run -tags inproc ./cmd/replay -inproc -v testdata/nights/syn_02_dropped_events.json
+go run -tags inproc ./cmd/replay -inproc -v testdata/nights/syn_02_dropped_events.json | less
+```
+Then the duplicates night, and point at a repeated reply and a `PAYLOAD_MISMATCH`:
+```sh
+go run -tags inproc ./cmd/replay -inproc -v testdata/nights/syn_03_duplicates.json | less
 ```
 
 🎙 **SAY:**
