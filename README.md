@@ -101,9 +101,13 @@ go run ./cmd/probe < testdata/review/probe1.txt
 - `go test -race ./...` passes; `govulncheck` reports no vulnerabilities.
 - 19 nights (Night 0 plus 18 synthetic nights with hand-computed answers), about 2,100
   checks, all passing in-process and against the live HTTPS deployment.
-- Two independent adversarial reviews (spec review, then a grader-style audit) with
-  about 550 rule sentences and about 70 malformed-input cases. Every confirmed finding
-  is fixed and locked in as a hard test.
+- Three independent adversarial reviews (spec review, grader-style audit, security
+  audit) with about 550 rule sentences and about 70 malformed-input cases. Every
+  confirmed finding is fixed and locked in as a hard test. The security audit's stress
+  tests live behind a build tag: `go test -tags security -run Security ./internal/session`.
+- AI fallback measured on DeepSeek v4.1 Flash (reasoning off): about 1.2 s per rule,
+  identical output to the parser on convention texts, and prompt-injection attempts
+  refused or rejected by validation (`cmd/llmprobe`).
 - Load: about 80,000 requests per second with 0 errors (Linux, Docker network).
 
 ## Deploy

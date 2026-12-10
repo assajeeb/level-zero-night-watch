@@ -1,6 +1,6 @@
 # Night Watch: explanation video script (team level_zero)
 
-**Length:** about 4½ minutes (the hard limit we give ourselves is 5).
+**Length:** about 4¾ minutes (the hard limit we give ourselves is 5).
 **Story:** *the problem → how we solved it → proof that it works.*
 Each scene has **🎬 SHOW** (what is on screen), **🎙 SAY** (what to say) and **⏱** (time).
 Say the lines naturally. You don't need to read them word for word.
@@ -103,7 +103,7 @@ go run -tags inproc ./cmd/replay -inproc -v testdata/nights/syn_03_duplicates.js
 
 ---
 
-## Scene 5: English → rules, the heart of the project ⏱ 2:10 – 3:15
+## Scene 5: English → rules, the heart of the project ⏱ 2:10 – 3:25
 
 🎬 **SHOW:** run the compiler on a real rule:
 ```sh
@@ -133,13 +133,19 @@ echo "If the customer's risk score is more than 80, decline it as an account tak
 > exactly the group they cover.
 >
 > *(third output)* A 'risk score' is not in the spec, so it becomes a **missing**
-> fact and the condition is false. We never map it to the nearest feature. And if a
-> sentence ever can't be understood, we skip only that rule and keep the rest live,
-> instead of failing the whole ruleset."
+> fact and the condition is false. We never map it to the nearest feature.
+>
+> And for the rare sentence our parser can't read, we added a **safety net**: an AI
+> fallback, DeepSeek through OpenRouter, which the spec explicitly allows. It is only
+> ever asked about sentences the parser rejects, so it can never change a rule we
+> already understand. It has a 4-second limit, and every answer is checked strictly
+> against the keyword table, so an invented fact is thrown away. Answers are cached in
+> Postgres, so the same sentence always gets the same rule, even after a restart. If
+> the AI fails, we skip just that one rule and keep the rest live."
 
 ---
 
-## Scene 6: Money and facts ⏱ 3:15 – 3:45
+## Scene 6: Money and facts ⏱ 3:25 – 3:50
 
 🎬 **SHOW:** `internal/features/features.go` (scroll the feature table), then one
 Night 0 response from the `-v` output showing `decision`, `reasons` and `facts`.
@@ -157,10 +163,10 @@ Night 0 response from the `-v` output showing `decision`, `reasons` and `facts`.
 
 ---
 
-## Scene 7: Proof ⏱ 3:45 – 4:20
+## Scene 7: Proof and security ⏱ 3:50 – 4:30
 
 🎬 **SHOW:** run both, and let the green output sit on screen for a second.
-Optionally also show `CHANGELOG.md` → 0.4.0 ("Fixed, from two independent reviews"):
+Optionally also show `CHANGELOG.md` → 0.4.0 (the review and security fixes):
 ```sh
 go test -race ./...
 go run -tags inproc ./cmd/replay -inproc testdata/nights/*.json
@@ -176,15 +182,19 @@ go run -tags inproc ./cmd/replay -inproc testdata/nights/*.json
 > live HTTPS server. Everything runs under Go's race detector. In a Linux load test we
 > handled about **80,000 requests per second with zero errors**.
 >
-> Then we attacked our own code twice. First, an **independent reviewer** checked
-> everything against the spec. Then a **grader-style audit** tried hackathon tricks:
-> malformed JSON, bursts of concurrent duplicates, timing boundaries, and about
-> **550 reworded rules**. The engine survived every trick. Every compiler issue it
-> found is fixed and locked in as a hard test.
+> Then we attacked our own code. An **independent reviewer** checked everything
+> against the spec, and a **grader-style audit** tried hackathon tricks: malformed
+> JSON, bursts of concurrent duplicates, timing boundaries, and about **550 reworded
+> rules**. Every compiler issue it found is fixed and locked in as a hard test.
+>
+> A **security audit** went further. A single request with a huge sequence jump could
+> have exhausted memory, and an enormous rule text could have tied up the CPU. Both are
+> now bounded, and we tested prompt-injection attacks on the AI fallback: it refuses
+> them, and the API key never leaves the server."
 
 ---
 
-## Scene 8: Close ⏱ 4:20 – 4:35
+## Scene 8: Close ⏱ 4:30 – 4:45
 
 🎬 **SHOW:** README → "Spec ambiguities and how we resolved them".
 
@@ -201,8 +211,8 @@ go run -tags inproc ./cmd/replay -inproc testdata/nights/*.json
 ## Optional: 60-second version (if a short cut is needed)
 1. **(0–10s)** Hook: "Night Watch decides every Byte City payment in real time." Show the `/health` call.
 2. **(10–25s)** One lock per night, a reorder buffer, write-behind Postgres. Show the diagram.
-3. **(25–45s)** The deterministic English compiler, undefined → missing. Show the probe on the risk-score rule.
-4. **(45–60s)** 19 nights and about 2,100 checks passing, race-free, about 80k req/s, two independent audits. Show the replay output.
+3. **(25–45s)** The deterministic English compiler, undefined → missing, and the validated AI fallback for the rare sentence it can't read. Show the probe on the risk-score rule.
+4. **(45–60s)** 19 nights and about 2,100 checks passing, race-free, about 80k req/s, three independent audits (spec, grader, security). Show the replay output.
 
 ## Recording tips
 - Hide anything personal: notifications, other tabs, SSH hosts, email.

@@ -130,7 +130,7 @@ Full table: README → "Spec ambiguities and how we resolved them". Please sanit
 |---|---|
 | Several rules match | The strictest decision wins (DECLINE > HOLD > APPROVE); reasons follow evaluation order, de-duplicated, with NONE dropped unless it is alone |
 | No rule matches | The ruleset's default decision and reason |
-| A rule we cannot understand | Only that rule is skipped; the ruleset still gets an ACK (a 422 only for unreadable JSON) |
+| A rule our parser cannot understand | The AI fallback tries it, with strict checks; if that also fails, only that rule is skipped and the ruleset still gets an ACK (a 422 only for unreadable JSON) |
 | Hold capacity | Counted per Dhaka clock hour; a later verdict does not give the slot back |
 | Duplicate after the rules changed | Still the original stored reply |
 | Server restart | Every night is restored from PostgreSQL, so duplicates still get their first answers |
@@ -141,7 +141,8 @@ Full table: README → "Spec ambiguities and how we resolved them". Please sanit
 
 - All unit tests pass under the Go race detector; `govulncheck` finds nothing.
 - 19 nights (Night 0 plus 18 synthetic ones with hand-calculated answers): about 2,100 checks, all passing locally and on the live server.
-- Two independent reviews: a spec review (every feature, the pipeline, ordering, validation) and a grader-style audit (about 70 malformed inputs, concurrent bursts, timing boundaries). Together they tried about 550 rule sentences. Every confirmed finding is fixed and is now a hard test.
+- Three independent reviews: a spec review (every feature, the pipeline, ordering, validation), a grader-style audit (about 70 malformed inputs, concurrent bursts, timing boundaries), and a security audit (resource exhaustion, SQL, secrets, prompt injection). Together they tried about 550 rule sentences. Every confirmed finding is fixed and is now a hard test.
+- AI fallback (DeepSeek through OpenRouter) is on for the live server. It is asked only for rule texts our parser rejects, with a 4 s limit and strict checks on every answer. Rule texts that compile today never reach it.
 - Load: about 80,000 requests per second with zero errors in a Linux test.
 
 ## Deadlines
