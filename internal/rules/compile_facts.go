@@ -437,6 +437,13 @@ func cxFact(desc []string, w int, filter *cxFilter, val any, op string) string {
 	if cxRxUndef.MatchString(s) {
 		return ""
 	}
+	if w < 0 && filter == nil {
+		for _, ex := range cxExactTable {
+			if ex.re.MatchString(s) && !cxRxEarlierRef.MatchString(s) {
+				return ex.fact
+			}
+		}
+	}
 	if op == "is_missing" && w < 0 && filter == nil {
 		switch {
 		case cxRxSIM.MatchString(s):
@@ -507,3 +514,19 @@ var (
 )
 
 var cxRxWasReset = cxRe(`\bpassword\s+(?:was|has\s+been|had\s+been)\s+(?:last\s+)?reset\b`)
+
+// cxExactTable: the keyword table's own definitions (Rule Language §2), and
+// their closest paraphrases, checked before any heuristic so the table's
+// exact wording always maps to its keyword.
+var cxExactTable = []struct {
+	re   *regexp.Regexp
+	fact string
+}{
+	{cxRe(`\bwhere\s+(?:this|the)\s+(?:event|payment|transfer|transaction|cash-?out|login)\s+(?:was|is)\s+(?:made|done|carried\s+out)\b|^\s*(?:the\s+)?(?:place\s+|city\s+|district\s+|location\s+)?(?:where\s+)?this\s+(?:event|payment|transfer|transaction|cash-?out|login)\s+(?:was|is)\s+(?:made|done|carried\s+out)\b`), "event.geo"},
+	{cxRe(`\bbank\s+(?:that\s+)?(?:the\s+)?(?:money|payment|transfer|funds)\s+(?:is|was|are|were)\s+(?:being\s+)?(?:sent|going|paid|transferred)\s+to\b|\b(?:receiving|destination)\s+bank\b`), "event.counterparty.bank"},
+	{cxRe(`\bhow\s+(?:the|their|this)\s+(?:customer's\s+)?password\s+(?:was|is|is\s+being)\s+reset\b`), "event.method"},
+}
+
+// cxRxEarlierRef: wording about an earlier event ("the latest reset"), which
+// belongs to the feature table, not to the current event's fields.
+var cxRxEarlierRef = cxRe(`\b(?:last|latest|most\s+recent(?:ly)?|earlier|previous|prior|before\s+this)\b`)
