@@ -31,3 +31,21 @@ func TestCompileExactTableWording(t *testing.T) {
 		}
 	}
 }
+
+// Team report (10 Dec, 21:08): conventional phrasings the parser rejected.
+func TestCompileRewriteOnFailure(t *testing.T) {
+	for text, want := range map[string]string{
+		"If the customer is either a student or an expat family customer, hold it for the analysts as mule activity and keep checking the rest.":       `{"any":[{"fact":"event.customer.segment","op":"eq","value":"STUDENT"},{"fact":"event.customer.segment","op":"eq","value":"EXPAT_FAMILY"}]}`,
+		"If the customer had not been active for 3 days or more before tonight, hold it for the analysts as mule activity and keep checking the rest.": `{"fact":"event.customer.last_active_days","op":"gte","value":3}`,
+		"If the customer hasn't been active for 30 days or more, hold it for the analysts as mule activity and keep checking the rest.":                `{"fact":"event.customer.last_active_days","op":"gte","value":30}`,
+	} {
+		c, err := CompileText(text)
+		if err != nil {
+			t.Errorf("%s: %v", text, err)
+			continue
+		}
+		if b, _ := json.Marshal(c.When); string(b) != want {
+			t.Errorf("%s:\n got %s\nwant %s", text, b, want)
+		}
+	}
+}

@@ -19,6 +19,22 @@ import (
 
 // CompileText turns one rule's English text into its compiled form.
 func CompileText(text string) (Compiled, error) {
+	c, err := compileTextOnce(text)
+	if err == nil {
+		return c, nil
+	}
+	// Only for texts that failed: retry once with conservative rewrites of
+	// conventional phrasings (see compile_rewrite.go). A text that compiles
+	// as written is never rewritten.
+	if alt, ok := cxRewrite(text); ok {
+		if c2, err2 := compileTextOnce(alt); err2 == nil {
+			return c2, nil
+		}
+	}
+	return c, err
+}
+
+func compileTextOnce(text string) (Compiled, error) {
 	norm, quotes := cxPreprocess(text)
 	then, stop, cond, err := cxSplitOutcome(norm)
 	if err != nil {
