@@ -86,16 +86,14 @@ fly scale count 1                        # keep a single machine
 `fly.toml` keeps one machine running all the time (`auto_stop_machines = false`,
 `min_machines_running = 1`) and runs an HTTP check on `/health`.
 
-### VPS (docker compose + Caddy)
+### VPS (docker compose + Caddy, recommended)
+Point a DNS A record at the VPS and open ports 80 and 443. Then:
 ```sh
 git clone <repo> nightwatch && cd nightwatch
-POSTGRES_PASSWORD=$(openssl rand -hex 16) APP_PORT=8080 docker compose up -d --build
+export DOMAIN=nw.example.com POSTGRES_PASSWORD=$(openssl rand -hex 16)
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+curl https://$DOMAIN/health   # {"status":"ok"}
 ```
-Caddy terminates HTTPS. Put this in `/etc/caddy/Caddyfile`:
-```
-nightwatch.example.com {
-    reverse_proxy 127.0.0.1:8080
-}
-```
-Then run `sudo systemctl reload caddy`. Caddy gets a Let's Encrypt certificate
-automatically. DNS must point at the VPS, and ports 80 and 443 must be open.
+The `caddy` service gets a Let's Encrypt certificate automatically. The app
+is only reachable through Caddy. Every service has `restart: unless-stopped`,
+so it comes back after a reboot.

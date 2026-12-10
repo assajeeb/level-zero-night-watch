@@ -1,0 +1,30 @@
+# Production overlay for a VPS: Caddy terminates HTTPS (automatic Let's Encrypt)
+# and the app is reachable only through it.
+#   DOMAIN=nw.example.com POSTGRES_PASSWORD=$(openssl rand -hex 16) \
+#     docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+services:
+  app:
+    ports: !reset []
+    expose:
+      - "8080"
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN to the public hostname}
+    command: caddy reverse-proxy --from ${DOMAIN} --to app:8080
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
