@@ -159,7 +159,8 @@ Night 0 response from the `-v` output showing `decision`, `reasons` and `facts`.
 
 ## Scene 7: Proof ⏱ 3:45 – 4:20
 
-🎬 **SHOW:** run both, and let the green output sit on screen for a second:
+🎬 **SHOW:** run both, and let the green output sit on screen for a second.
+Optionally also show `CHANGELOG.md` → 0.4.0 ("Fixed, from two independent reviews"):
 ```sh
 go test -race ./...
 go run -tags inproc ./cmd/replay -inproc testdata/nights/*.json
@@ -175,8 +176,11 @@ go run -tags inproc ./cmd/replay -inproc testdata/nights/*.json
 > live HTTPS server. Everything runs under Go's race detector. In a Linux load test we
 > handled about **80,000 requests per second with zero errors**.
 >
-> We also had an **independent AI reviewer** attack the code with about 300 rule
-> sentences of its own. Every issue it found is fixed and locked in as a test."
+> Then we attacked our own code twice. First, an **independent reviewer** checked
+> everything against the spec. Then a **grader-style audit** tried hackathon tricks:
+> malformed JSON, bursts of concurrent duplicates, timing boundaries, and about
+> **550 reworded rules**. The engine survived every trick. Every compiler issue it
+> found is fixed and locked in as a hard test.
 
 ---
 
@@ -198,7 +202,7 @@ go run -tags inproc ./cmd/replay -inproc testdata/nights/*.json
 1. **(0–10s)** Hook: "Night Watch decides every Byte City payment in real time." Show the `/health` call.
 2. **(10–25s)** One lock per night, a reorder buffer, write-behind Postgres. Show the diagram.
 3. **(25–45s)** The deterministic English compiler, undefined → missing. Show the probe on the risk-score rule.
-4. **(45–60s)** 19 nights and about 2,100 checks passing, race-free, about 80k req/s. Show the replay output.
+4. **(45–60s)** 19 nights and about 2,100 checks passing, race-free, about 80k req/s, two independent audits. Show the replay output.
 
 ## Recording tips
 - Hide anything personal: notifications, other tabs, SSH hosts, email.

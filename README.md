@@ -4,6 +4,8 @@ A Go HTTP service for the RUET CSE Fest 2K27 "Night Watch" problem. It takes str
 bank events ("nights") on `POST /decide` and returns a decision for each event.
 `GET /health` returns `{"status":"ok"}`.
 
+**Live:** https://levelzero.gravitycompile.com · **Team:** level_zero
+
 ## Architecture
 
 - **In-memory session engine.** All decision state (rulesets, accounts, holds, features)
@@ -67,6 +69,8 @@ curl localhost:8080/health
 |----------------|---------|----------------------------------------------------------------|
 | `PORT`         | `8080`  | HTTP listen port                                               |
 | `DATABASE_URL` | unset   | Postgres DSN. Optional. Unset means no persistence (NopSink).   |
+| `LISTEN_ADDR`  | unset   | Full listen address (e.g. `127.0.0.1:9470`); overrides `PORT`.   |
+| `SESSION_IDLE` | `6h`    | Forget a night after this long without requests.               |
 
 ## Tests
 
@@ -81,7 +85,22 @@ docker stop nw-pg-test
 
 # Replay the sample nights against a running server:
 go run ./cmd/replay -url http://localhost:8080 testdata/nights/*.json
+
+# Or in-process, with no server at all:
+go run -tags inproc ./cmd/replay -inproc testdata/nights/*.json
+
+# See how the compiler reads English rules (one per line):
+go run ./cmd/probe < testdata/review/probe1.txt
 ```
+
+### Verification status (final build)
+- `go test -race ./...` passes; `govulncheck` reports no vulnerabilities.
+- 19 nights (Night 0 plus 18 synthetic nights with hand-computed answers), about 2,100
+  checks, all passing in-process and against the live HTTPS deployment.
+- Two independent adversarial reviews (spec review, then a grader-style audit) with
+  about 550 rule sentences and about 70 malformed-input cases. Every confirmed finding
+  is fixed and locked in as a hard test.
+- Load: about 80,000 requests per second with 0 errors (Linux, Docker network).
 
 ## Deploy
 

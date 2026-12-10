@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.4.0] - 2026-12-10 (final, before submission)
+
+### Changed
+- A rule whose text cannot be compiled is skipped on its own; the ruleset still gets the
+  ACK and its other rules go live. A 422 is kept only for unreadable ruleset JSON.
+- Timestamps must be exactly `YYYY-MM-DDTHH:MM:SS+06:00` (§7.2); anything else is INVALID_FIELD.
+- A panic while processing one event is recovered and answered with 500 for that event
+  only. The night and the process keep running.
+
+### Fixed (compiler, from two independent reviews)
+- "it is not the case that all of these / any one of these: A, B, and C" now negates the
+  whole list.
+- Stop and continue connectives ("After that, …", "… after this one"), "When all three
+  hold," and "Do not forget to freeze the account" are now understood.
+- Plain-word enums: "sent internally", "an MFS cash-out or a transfer", "sent by NPSB or
+  BEFTN", and unquoted lists followed by another condition ("the rail is one of NPSB,
+  BEFTN, and …") no longer split.
+- Include-current markers ("with this one added", "this payment as well") pick the
+  inclusive feature.
+- "the payee's / customer's account is (not) equal to …" compiles to the account ID,
+  not the account age.
+- Features are preferred over event fields that are always missing on money-out events
+  (`f.new_device`, `f.last_reset_method`).
+- Failed-login wordings ("did not work", "were not successful") map to the
+  failed-login features.
+- A bare "not" that cannot be mapped to `neq` now fails the compile instead of being
+  dropped silently.
+
+### Added
+- `testdata/review/` and `testdata/grader/`: about 550 probe sentences from the two
+  reviews. Every fixed case is a hard test (`compile_review_test.go`,
+  `compile_grader_test.go`, `review_test.go`).
+- `docs/TEAM_VALIDATION.md` and `docs/VIDEO_SCRIPT.md`.
+
 ## [0.3.0] - 2026-12-10 (evening)
 
 ### Added

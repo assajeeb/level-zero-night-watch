@@ -141,7 +141,7 @@ Full table: README → "Spec ambiguities and how we resolved them". Please sanit
 
 - All unit tests pass under the Go race detector; `govulncheck` finds nothing.
 - 19 nights (Night 0 plus 18 synthetic ones with hand-calculated answers): about 2,100 checks, all passing locally and on the live server.
-- An independent review (Fable 5.2) checked every feature, the pipeline, ordering, validation and about 300 rule texts. Everything it found has been fixed and is now a hard test.
+- Two independent reviews: a spec review (every feature, the pipeline, ordering, validation) and a grader-style audit (about 70 malformed inputs, concurrent bursts, timing boundaries). Together they tried about 550 rule sentences. Every confirmed finding is fixed and is now a hard test.
 - Load: about 80,000 requests per second with zero errors in a Linux test.
 
 ## Deadlines
