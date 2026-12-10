@@ -1,0 +1,428 @@
+{
+ "_comment": "Operators on event fields, each rule stops so exactly one decides: in ('is one of'), not_in ('is none of'; false when the field is missing), gt ('more than', boundary), neq ('is not equal to'; case-sensitive; false when missing), in over an empty list (never true), all of an empty list (always true). Rules only read event.* so facts is {}.",
+ "night": "SYN-18",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "SYN-18",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T05:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-2001",
+       "customer_id": "C-2001",
+       "balance": 100000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-IN",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the rail is one of these: \"RTGS\", \"BEFTN\", decline it as mule activity, and don't check any further rules."
+       },
+       {
+        "id": "R-NOTIN",
+        "priority": 20,
+        "enabled": true,
+        "text": "If the biller category is none of these: \"ELECTRICITY\", \"GAS\", hold it for the analysts as card testing, and don't check any further rules."
+       },
+       {
+        "id": "R-GT",
+        "priority": 30,
+        "enabled": true,
+        "text": "If the amount is more than 5000 Taka, hold it for the analysts as mule activity, and don't check any further rules."
+       },
+       {
+        "id": "R-NEQ",
+        "priority": 40,
+        "enabled": true,
+        "text": "If the merchant's category is not equal to \"GROCERY\", decline it as card testing, and don't check any further rules."
+       },
+       {
+        "id": "R-EMPTY",
+        "priority": 50,
+        "enabled": true,
+        "text": "If the amount is one of an empty list of values, which is never true, decline it as an account takeover, and don't check any further rules."
+       },
+       {
+        "id": "R-ALL",
+        "priority": 60,
+        "enabled": true,
+        "text": "If all of an empty list of conditions are met, which is always true, approve it with no fraud reason, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_compiled": "R-IN event.rail in [RTGS,BEFTN]; R-NOTIN event.biller_category not_in [ELECTRICITY,GAS]; R-GT event.amount gt 5000; R-NEQ event.merchant.category neq GROCERY; R-EMPTY event.amount in []; R-ALL all[]"
+  },
+  {
+   "event": {
+    "session_id": "SYN-18",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "received_at": "2026-12-10T22:05:02+06:00",
+    "customer": {
+     "id": "C-2001",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-2001",
+    "amount": 1000,
+    "rail": "RTGS",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-20",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-IN"
+    ],
+    "actions": [],
+    "balance_after": 100000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-18",
+    "seq": 3,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "received_at": "2026-12-10T22:10:02+06:00",
+    "customer": {
+     "id": "C-2001",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-2001",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-20",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "R-ALL"
+    ],
+    "actions": [],
+    "balance_after": 95000,
+    "facts": {}
+   },
+   "_note": "5000 not more than 5000; not_in/neq on missing fields are false"
+  },
+  {
+   "event": {
+    "session_id": "SYN-18",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:15:00+06:00",
+    "received_at": "2026-12-10T22:15:02+06:00",
+    "customer": {
+     "id": "C-2001",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-2001",
+    "amount": 5001,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-20",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-GT"
+    ],
+    "actions": [],
+    "balance_after": 89999,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-18",
+    "seq": 5,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "received_at": "2026-12-10T22:20:02+06:00",
+    "customer": {
+     "id": "C-2001",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-2001",
+    "amount": 100,
+    "biller_category": "WATER"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-NOTIN"
+    ],
+    "actions": [],
+    "balance_after": 89899,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-18",
+    "seq": 6,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T22:25:00+06:00",
+    "received_at": "2026-12-10T22:25:02+06:00",
+    "customer": {
+     "id": "C-2001",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-2001",
+    "amount": 100,
+    "biller_category": "GAS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "R-ALL"
+    ],
+    "actions": [],
+    "balance_after": 89799,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-18",
+    "seq": 7,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "received_at": "2026-12-10T22:30:02+06:00",
+    "customer": {
+     "id": "C-2001",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-2001",
+    "amount": 200,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "ELECTRONICS",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-NEQ"
+    ],
+    "actions": [],
+    "balance_after": 89799,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-18",
+    "seq": 8,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:35:00+06:00",
+    "received_at": "2026-12-10T22:35:02+06:00",
+    "customer": {
+     "id": "C-2001",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-2001",
+    "amount": 300,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "R-ALL"
+    ],
+    "actions": [],
+    "balance_after": 89499,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-18",
+    "seq": 9,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "received_at": "2026-12-10T22:40:02+06:00",
+    "customer": {
+     "id": "C-2001",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-2001",
+    "amount": 400,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "grocery",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-NEQ"
+    ],
+    "actions": [],
+    "balance_after": 89499,
+    "facts": {}
+   },
+   "_note": "case-sensitive"
+  },
+  {
+   "event": {
+    "session_id": "SYN-18",
+    "seq": 10,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T22:50:00+06:00",
+    "received_at": "2026-12-10T22:50:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

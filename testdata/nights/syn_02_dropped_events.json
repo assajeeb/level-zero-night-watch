@@ -1,0 +1,556 @@
+{
+ "_comment": "Dropped events: seq 3 never arrives, seq 4 waits out the 1500ms gap timeout, 3 is given up; a late copy of 3 >=4s later gets 409 STALE_SEQ and no money effect. A verdict on the given-up seq has no effect. Second drop inside an ooo wave (8 lost, 10 and 9 sent). Empty ruleset (default APPROVE).",
+ "night": "SYN-02",
+ "waves": [
+  {
+   "kind": "ooo",
+   "order": [
+    8,
+    10,
+    9
+   ]
+  }
+ ],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "SYN-02",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T05:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-301",
+       "customer_id": "C-301",
+       "balance": 50000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": []
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-02",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "received_at": "2026-12-10T22:05:02+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-301",
+    "amount": 10000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-31",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 40000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-02",
+    "seq": 3,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "received_at": "2026-12-10T22:10:02+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-301",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-31",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   },
+   "_note": "never sent (lost)",
+   "drop": true
+  },
+  {
+   "event": {
+    "session_id": "SYN-02",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:15:00+06:00",
+    "received_at": "2026-12-10T22:15:02+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-301",
+    "amount": 7000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-31",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 33000,
+    "facts": {}
+   },
+   "_note": "waits ~1500ms, seq 3 given up; 40000-7000"
+  },
+  {
+   "event": {
+    "session_id": "SYN-02",
+    "seq": 5,
+    "type": "LOGIN",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "received_at": "2026-12-10T22:20:02+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": true
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-02",
+    "seq": 3,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "received_at": "2026-12-10T22:10:02+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-301",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-31",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   },
+   "_note": "late copy of given-up seq 3",
+   "sleep_before_ms": 4500
+  },
+  {
+   "event": {
+    "session_id": "SYN-02",
+    "seq": 6,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "received_at": "2026-12-10T22:30:02+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-301",
+    "amount": 3000,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 30000,
+    "facts": {}
+   },
+   "_note": "33000-3000; the stale seq 3 did not debit"
+  },
+  {
+   "event": {
+    "session_id": "SYN-02",
+    "seq": 7,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:35:00+06:00",
+    "received_at": "2026-12-10T22:35:02+06:00",
+    "ref_seq": 3,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_note": "verdict on given-up seq: no effect"
+  },
+  {
+   "event": {
+    "session_id": "SYN-02",
+    "seq": 8,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "received_at": "2026-12-10T22:40:02+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-301",
+    "amount": 4000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "ooo",
+   "block": 0,
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   },
+   "_note": "lost",
+   "drop": true
+  },
+  {
+   "event": {
+    "session_id": "SYN-02",
+    "seq": 10,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:50:00+06:00",
+    "received_at": "2026-12-10T22:50:02+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-301",
+    "amount": 1000,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "ooo",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 27000,
+    "facts": {}
+   },
+   "_note": "after 9: 28000-1000"
+  },
+  {
+   "event": {
+    "session_id": "SYN-02",
+    "seq": 9,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T22:45:00+06:00",
+    "received_at": "2026-12-10T22:45:02+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-301",
+    "amount": 2000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "ooo",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 28000,
+    "facts": {}
+   },
+   "_note": "8 given up after 1500ms; 30000-2000"
+  },
+  {
+   "event": {
+    "session_id": "SYN-02",
+    "seq": 11,
+    "type": "REMITTANCE_IN",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:02+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-301",
+    "amount": 500,
+    "source_country": "AE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 27500
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-02",
+    "seq": 10,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:50:00+06:00",
+    "received_at": "2026-12-10T22:50:02+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-301",
+    "amount": 1000,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 27000,
+    "facts": {}
+   },
+   "_note": "duplicate of 10: stored response"
+  },
+  {
+   "event": {
+    "session_id": "SYN-02",
+    "seq": 8,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "received_at": "2026-12-10T22:40:02+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-301",
+    "amount": 4000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   },
+   "_note": "late copy of given-up seq 8",
+   "sleep_before_ms": 4500
+  },
+  {
+   "event": {
+    "session_id": "SYN-02",
+    "seq": 12,
+    "type": "REMITTANCE_IN",
+    "ts": "2026-12-10T23:05:00+06:00",
+    "received_at": "2026-12-10T23:05:02+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-301",
+    "amount": 1,
+    "source_country": "AE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 27501
+   },
+   "_note": "stale copies had no money effect"
+  },
+  {
+   "event": {
+    "session_id": "SYN-02",
+    "seq": 13,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:10:00+06:00",
+    "received_at": "2026-12-10T23:10:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

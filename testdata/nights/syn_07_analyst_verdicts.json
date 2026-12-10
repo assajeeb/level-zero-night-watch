@@ -1,0 +1,703 @@
+{
+ "_comment": "Verdicts: FRAUD releases a hold and marks the payee confirmed_fraud (also when the transfer was APPROVED, and also when the hold was already resolved LEGIT); LEGIT captures and credits the INTERNAL receiver; repeated, non-money, future ref_seq verdicts have no effect. confirmed_fraud is false on transfers, missing (null) on other events.",
+ "night": "SYN-07",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "SYN-07",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T05:00:00+06:00",
+     "hold_capacity_per_hour": 10,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-801",
+       "customer_id": "C-801",
+       "balance": 100000
+      },
+      {
+       "account_id": "A-802",
+       "customer_id": "C-802",
+       "balance": 20000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-CF",
+        "priority": 5,
+        "enabled": true,
+        "text": "If the bank's analysts have confirmed the payee as a fraudster, decline it as mule activity, and don't check any further rules."
+       },
+       {
+        "id": "R-H",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the amount is 5000 Taka or more, hold it for the analysts as a social engineering scam, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_compiled": [
+    {
+     "id": "R-CF",
+     "when": {
+      "fact": "counterparty.confirmed_fraud",
+      "op": "eq",
+      "value": true
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "MULE_ACTIVITY"
+     },
+     "stop": true
+    },
+    {
+     "id": "R-H",
+     "when": {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 5000
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "SOCIAL_ENGINEERING_SCAM"
+     },
+     "stop": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "session_id": "SYN-07",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "received_at": "2026-12-10T22:05:02+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-801",
+    "amount": 6000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-900",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-H"
+    ],
+    "actions": [],
+    "balance_after": 94000,
+    "facts": {
+     "counterparty.confirmed_fraud": false
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-07",
+    "seq": 3,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "received_at": "2026-12-10T22:10:02+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-801",
+    "amount": 7000,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-802",
+     "bank": "Byte City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-H"
+    ],
+    "actions": [],
+    "balance_after": 87000,
+    "facts": {
+     "counterparty.confirmed_fraud": false
+    }
+   },
+   "_note": "held INTERNAL: no credit yet"
+  },
+  {
+   "event": {
+    "session_id": "SYN-07",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:15:00+06:00",
+    "received_at": "2026-12-10T22:15:02+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-801",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-901",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 86000,
+    "facts": {
+     "counterparty.confirmed_fraud": false
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-07",
+    "seq": 5,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "received_at": "2026-12-10T22:20:02+06:00",
+    "ref_seq": 2,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_note": "release 6000 -> A-801 92000; X-900 confirmed"
+  },
+  {
+   "event": {
+    "session_id": "SYN-07",
+    "seq": 6,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:25:00+06:00",
+    "received_at": "2026-12-10T22:25:02+06:00",
+    "ref_seq": 3,
+    "verdict": "LEGIT"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_note": "capture; A-802 +7000 -> 27000"
+  },
+  {
+   "event": {
+    "session_id": "SYN-07",
+    "seq": 7,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "received_at": "2026-12-10T22:30:02+06:00",
+    "ref_seq": 4,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_note": "APPROVED transfer: no money effect, X-901 confirmed anyway"
+  },
+  {
+   "event": {
+    "session_id": "SYN-07",
+    "seq": 8,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:35:00+06:00",
+    "received_at": "2026-12-10T22:35:02+06:00",
+    "customer": {
+     "id": "C-802",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-802",
+    "amount": 500,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-901",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-CF"
+    ],
+    "actions": [],
+    "balance_after": 27000,
+    "facts": {
+     "counterparty.confirmed_fraud": true
+    }
+   },
+   "_note": "other customer, same payee"
+  },
+  {
+   "event": {
+    "session_id": "SYN-07",
+    "seq": 9,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "received_at": "2026-12-10T22:40:02+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-801",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-900",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-CF"
+    ],
+    "actions": [],
+    "balance_after": 92000,
+    "facts": {
+     "counterparty.confirmed_fraud": true
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-07",
+    "seq": 10,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:45:00+06:00",
+    "received_at": "2026-12-10T22:45:02+06:00",
+    "ref_seq": 2,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_note": "repeat: nothing"
+  },
+  {
+   "event": {
+    "session_id": "SYN-07",
+    "seq": 11,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:50:00+06:00",
+    "received_at": "2026-12-10T22:50:02+06:00",
+    "ref_seq": 6,
+    "verdict": "LEGIT"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_note": "verdict on a verdict: nothing"
+  },
+  {
+   "event": {
+    "session_id": "SYN-07",
+    "seq": 12,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:55:00+06:00",
+    "received_at": "2026-12-10T22:55:02+06:00",
+    "ref_seq": 13,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_note": "future ref_seq: nothing"
+  },
+  {
+   "event": {
+    "session_id": "SYN-07",
+    "seq": 13,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:02+06:00",
+    "customer": {
+     "id": "C-802",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-802",
+    "amount": 6000,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-H"
+    ],
+    "actions": [],
+    "balance_after": 21000,
+    "facts": {
+     "counterparty.confirmed_fraud": null
+    }
+   },
+   "_note": "27000-6000; confirmed_fraud missing on card"
+  },
+  {
+   "event": {
+    "session_id": "SYN-07",
+    "seq": 14,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T23:05:00+06:00",
+    "received_at": "2026-12-10T23:05:02+06:00",
+    "ref_seq": 13,
+    "verdict": "LEGIT"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_note": "capture: 21000 stays"
+  },
+  {
+   "event": {
+    "session_id": "SYN-07",
+    "seq": 15,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T23:10:00+06:00",
+    "received_at": "2026-12-10T23:10:02+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-801",
+    "amount": 1000,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 91000,
+    "facts": {
+     "counterparty.confirmed_fraud": null
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-07",
+    "seq": 16,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T23:15:00+06:00",
+    "received_at": "2026-12-10T23:15:02+06:00",
+    "ref_seq": 3,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_note": "hold already resolved LEGIT: no money effect, but payee A-802 is now confirmed (PS 10.4 'whatever you decided')"
+  },
+  {
+   "event": {
+    "session_id": "SYN-07",
+    "seq": 17,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:20:00+06:00",
+    "received_at": "2026-12-10T23:20:02+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-801",
+    "amount": 200,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-802",
+     "bank": "Byte City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-CF"
+    ],
+    "actions": [],
+    "balance_after": 91000,
+    "facts": {
+     "counterparty.confirmed_fraud": true
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-07",
+    "seq": 18,
+    "type": "REMITTANCE_IN",
+    "ts": "2026-12-10T23:25:00+06:00",
+    "received_at": "2026-12-10T23:25:02+06:00",
+    "customer": {
+     "id": "C-802",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-802",
+    "amount": 1,
+    "source_country": "AE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 21001
+   },
+   "_note": "A-802: 21000 + 1 (no credit from declined 17)"
+  },
+  {
+   "event": {
+    "session_id": "SYN-07",
+    "seq": 19,
+    "type": "SALARY_CREDIT",
+    "ts": "2026-12-10T23:30:00+06:00",
+    "received_at": "2026-12-10T23:30:02+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-801",
+    "amount": 1,
+    "source": "Acme Ltd"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 91001
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-07",
+    "seq": 20,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:40:00+06:00",
+    "received_at": "2026-12-10T23:40:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

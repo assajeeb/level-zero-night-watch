@@ -1,0 +1,610 @@
+{
+ "_comment": "hold_capacity_per_hour=2 per Dhaka clock hour of the event ts: 3rd HOLD in an hour becomes APPROVE [HOLD_CAPACITY_EXCEEDED] (matched_rules kept, amount debited); verdicts do not restore capacity; a new hour resets. Verdict on capacity-approved event, on already-resolved hold: no effect.",
+ "night": "SYN-05",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "SYN-05",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:50:00+06:00",
+    "received_at": "2026-12-10T22:50:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:50:00+06:00",
+     "night_end": "2026-12-11T05:00:00+06:00",
+     "hold_capacity_per_hour": 2,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-601",
+       "customer_id": "C-601",
+       "balance": 100000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-MULE",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the amount is 1000 Taka or more, hold it for the analysts as mule activity, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-05",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:05:00+06:00",
+    "received_at": "2026-12-10T23:05:02+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-601",
+    "amount": 2000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-61",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-MULE"
+    ],
+    "actions": [],
+    "balance_after": 98000,
+    "facts": {}
+   },
+   "_note": "hour 23 hold 1"
+  },
+  {
+   "event": {
+    "session_id": "SYN-05",
+    "seq": 3,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T23:10:00+06:00",
+    "received_at": "2026-12-10T23:10:02+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-601",
+    "amount": 1500,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-MULE"
+    ],
+    "actions": [],
+    "balance_after": 96500,
+    "facts": {}
+   },
+   "_note": "hour 23 hold 2"
+  },
+  {
+   "event": {
+    "session_id": "SYN-05",
+    "seq": 4,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T23:20:00+06:00",
+    "received_at": "2026-12-10T23:20:02+06:00",
+    "ref_seq": 2,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_note": "release 2000 -> 98500; capacity stays used"
+  },
+  {
+   "event": {
+    "session_id": "SYN-05",
+    "seq": 5,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:30:00+06:00",
+    "received_at": "2026-12-10T23:30:02+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-601",
+    "amount": 3000,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-MULE"
+    ],
+    "actions": [],
+    "balance_after": 95500,
+    "facts": {}
+   },
+   "_note": "capacity used up -> APPROVE, debit 98500-3000"
+  },
+  {
+   "event": {
+    "session_id": "SYN-05",
+    "seq": 6,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T23:59:30+06:00",
+    "received_at": "2026-12-10T23:59:32+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-601",
+    "amount": 500,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 95000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-05",
+    "seq": 7,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T23:59:59+06:00",
+    "received_at": "2026-12-11T00:00:01+06:00",
+    "ref_seq": 5,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_note": "seq 5 was APPROVE: no effect"
+  },
+  {
+   "event": {
+    "session_id": "SYN-05",
+    "seq": 8,
+    "type": "TRANSFER",
+    "ts": "2026-12-11T00:00:00+06:00",
+    "received_at": "2026-12-11T00:00:02+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-601",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-62",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-MULE"
+    ],
+    "actions": [],
+    "balance_after": 94000,
+    "facts": {}
+   },
+   "_note": "new hour 00: hold 1"
+  },
+  {
+   "event": {
+    "session_id": "SYN-05",
+    "seq": 9,
+    "type": "TRANSFER",
+    "ts": "2026-12-11T00:20:00+06:00",
+    "received_at": "2026-12-11T00:20:02+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-63",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-MULE"
+    ],
+    "actions": [],
+    "balance_after": 90000,
+    "facts": {}
+   },
+   "_note": "hour 00 hold 2"
+  },
+  {
+   "event": {
+    "session_id": "SYN-05",
+    "seq": 10,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-11T00:25:00+06:00",
+    "received_at": "2026-12-11T00:25:02+06:00",
+    "ref_seq": 8,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_note": "release 1000 -> 91000"
+  },
+  {
+   "event": {
+    "session_id": "SYN-05",
+    "seq": 11,
+    "type": "TRANSFER",
+    "ts": "2026-12-11T00:40:00+06:00",
+    "received_at": "2026-12-11T00:40:02+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-601",
+    "amount": 1200,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-64",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-MULE"
+    ],
+    "actions": [],
+    "balance_after": 89800,
+    "facts": {}
+   },
+   "_note": "91000-1200"
+  },
+  {
+   "event": {
+    "session_id": "SYN-05",
+    "seq": 12,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-11T00:45:00+06:00",
+    "received_at": "2026-12-11T00:45:02+06:00",
+    "ref_seq": 3,
+    "verdict": "LEGIT"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_note": "capture 1500: balance unchanged 89800"
+  },
+  {
+   "event": {
+    "session_id": "SYN-05",
+    "seq": 13,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-11T00:46:00+06:00",
+    "received_at": "2026-12-11T00:46:02+06:00",
+    "ref_seq": 3,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_note": "already resolved: no effect"
+  },
+  {
+   "event": {
+    "session_id": "SYN-05",
+    "seq": 14,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-11T00:47:00+06:00",
+    "received_at": "2026-12-11T00:47:02+06:00",
+    "ref_seq": 11,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_note": "seq 11 was APPROVE: no money effect"
+  },
+  {
+   "event": {
+    "session_id": "SYN-05",
+    "seq": 15,
+    "type": "REMITTANCE_IN",
+    "ts": "2026-12-11T00:50:00+06:00",
+    "received_at": "2026-12-11T00:50:02+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-601",
+    "amount": 500,
+    "source_country": "AE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 90300
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-05",
+    "seq": 16,
+    "type": "TRANSFER",
+    "ts": "2026-12-11T00:59:59+06:00",
+    "received_at": "2026-12-11T01:00:01+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-601",
+    "amount": 900,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-65",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 89400,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-05",
+    "seq": 17,
+    "type": "TRANSFER",
+    "ts": "2026-12-11T01:00:00+06:00",
+    "received_at": "2026-12-11T01:00:02+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-601",
+    "amount": 2000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-66",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-MULE"
+    ],
+    "actions": [],
+    "balance_after": 87400,
+    "facts": {}
+   },
+   "_note": "hour 01: fresh capacity"
+  },
+  {
+   "event": {
+    "session_id": "SYN-05",
+    "seq": 18,
+    "type": "SESSION_END",
+    "ts": "2026-12-11T01:10:00+06:00",
+    "received_at": "2026-12-11T01:10:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

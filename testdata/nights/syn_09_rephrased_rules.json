@@ -1,0 +1,783 @@
+{
+ "_comment": "The same two rules said three different ways across RULES_UPDATEs (outcome first/last, 'both/either', 'all of these', 'three things', 'it is not the case that', contains_any ignoring case incl. Bangla). not() over a missing txn.geo_is_home (card payment) is true -> dormant DECLINE + freeze. v3 disables R-DR so txn.geo_is_home leaves facts.",
+ "night": "SYN-09",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "SYN-09",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T21:50:00+06:00",
+    "received_at": "2026-12-10T21:50:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T21:50:00+06:00",
+     "night_end": "2026-12-11T05:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1101",
+       "customer_id": "C-1101",
+       "balance": 300000
+      },
+      {
+       "account_id": "A-1102",
+       "customer_id": "C-1102",
+       "balance": 150000
+      },
+      {
+       "account_id": "A-1103",
+       "customer_id": "C-1103",
+       "balance": 50000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-DR",
+        "priority": 5,
+        "enabled": true,
+        "text": "If the customer's last activity before tonight was 180 days ago or more, and it is not the case that the place this payment was made from is exactly the customer's home city or district, decline it as a dormant reactivation, freeze the account, and don't check any further rules."
+       },
+       {
+        "id": "R-SE",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the customer is aged 60 or more, and either the payment goes to a payee this customer has never paid before or the customer's latest device change was 120 minutes ago or less, and the memo contains any of these, ignoring case: \"prize\", \"lottery\", \"পুরস্কার\", then hold it for the analysts as a social engineering scam, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_compiled": [
+    {
+     "id": "R-DR",
+     "when": {
+      "all": [
+       {
+        "fact": "event.customer.last_active_days",
+        "op": "gte",
+        "value": 180
+       },
+       {
+        "not": {
+         "fact": "txn.geo_is_home",
+         "op": "eq",
+         "value": true
+        }
+       }
+      ]
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "DORMANT_REACTIVATION",
+      "freeze": true
+     },
+     "stop": true
+    },
+    {
+     "id": "R-SE",
+     "when": {
+      "all": [
+       {
+        "fact": "event.customer.age_band",
+        "op": "eq",
+        "value": "60+"
+       },
+       {
+        "any": [
+         {
+          "fact": "counterparty.is_new",
+          "op": "eq",
+          "value": true
+         },
+         {
+          "fact": "f.mins_since_device_change",
+          "op": "lte",
+          "value": 120
+         }
+        ]
+       },
+       {
+        "fact": "event.memo",
+        "op": "contains_any",
+        "value": [
+         "prize",
+         "lottery",
+         "পুরস্কার"
+        ]
+       }
+      ]
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "SOCIAL_ENGINEERING_SCAM"
+     },
+     "stop": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "session_id": "SYN-09",
+    "seq": 2,
+    "type": "DEVICE_CHANGE",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:02+06:00",
+    "customer": {
+     "id": "C-1101",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "account_age_days": 1200,
+     "last_active_days": 3,
+     "avg_monthly_out": 15000,
+     "home_geo": "Rajshahi"
+    },
+    "old_device_id": "D-old",
+    "new_device_id": "D-new"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-09",
+    "seq": 3,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "received_at": "2026-12-10T22:30:02+06:00",
+    "customer": {
+     "id": "C-1101",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "account_age_days": 1200,
+     "last_active_days": 3,
+     "avg_monthly_out": 15000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1101",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Rajshahi",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2025-01-01"
+    },
+    "memo": "Lottery PRIZE fee"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-SE"
+    ],
+    "actions": [],
+    "balance_after": 295000,
+    "facts": {
+     "counterparty.is_new": false,
+     "f.mins_since_device_change": 30,
+     "txn.geo_is_home": true
+    }
+   },
+   "_note": "known payee but device change 30 min ago; 'prize' matches ignoring case"
+  },
+  {
+   "event": {
+    "session_id": "SYN-09",
+    "seq": 4,
+    "type": "RULES_UPDATE",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "received_at": "2026-12-10T22:40:00+06:00",
+    "rules": {
+     "version": "R-2",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-SE",
+       "priority": 10,
+       "enabled": true,
+       "text": "Hold it for the analysts as a social engineering scam when all of these are true: the customer's age band is 60+; the memo the customer wrote contains any of these, ignoring case: \"prize\", \"lottery\", \"পুরস্কার\"; and any one of these: the payee is someone this customer has never paid before, or the customer's most recent device change happened 120 minutes ago or less. Keep checking the rest."
+      },
+      {
+       "id": "R-DR",
+       "priority": 5,
+       "enabled": true,
+       "text": "Decline it as a dormant reactivation and freeze the account when both of these hold: the customer had been inactive for 180 or more days before tonight, and it is not the case that this payment was made in the customer's home city or district. Don't check any further rules."
+      }
+     ]
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_compiled": [
+    {
+     "id": "R-DR",
+     "when": {
+      "all": [
+       {
+        "fact": "event.customer.last_active_days",
+        "op": "gte",
+        "value": 180
+       },
+       {
+        "not": {
+         "fact": "txn.geo_is_home",
+         "op": "eq",
+         "value": true
+        }
+       }
+      ]
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "DORMANT_REACTIVATION",
+      "freeze": true
+     },
+     "stop": true
+    },
+    {
+     "id": "R-SE",
+     "when": {
+      "all": [
+       {
+        "fact": "event.customer.age_band",
+        "op": "eq",
+        "value": "60+"
+       },
+       {
+        "any": [
+         {
+          "fact": "counterparty.is_new",
+          "op": "eq",
+          "value": true
+         },
+         {
+          "fact": "f.mins_since_device_change",
+          "op": "lte",
+          "value": 120
+         }
+        ]
+       },
+       {
+        "fact": "event.memo",
+        "op": "contains_any",
+        "value": [
+         "prize",
+         "lottery",
+         "পুরস্কার"
+        ]
+       }
+      ]
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "SOCIAL_ENGINEERING_SCAM"
+     },
+     "stop": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "session_id": "SYN-09",
+    "seq": 5,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:02+06:00",
+    "customer": {
+     "id": "C-1101",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "account_age_days": 1200,
+     "last_active_days": 3,
+     "avg_monthly_out": 15000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1101",
+    "amount": 2000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Rajshahi",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "memo": "rent"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 293000,
+    "facts": {
+     "counterparty.is_new": true,
+     "f.mins_since_device_change": 60,
+     "txn.geo_is_home": true
+    }
+   },
+   "_note": "memo has no keyword"
+  },
+  {
+   "event": {
+    "session_id": "SYN-09",
+    "seq": 6,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T23:10:00+06:00",
+    "received_at": "2026-12-10T23:10:02+06:00",
+    "customer": {
+     "id": "C-1101",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "account_age_days": 1200,
+     "last_active_days": 3,
+     "avg_monthly_out": 15000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1101",
+    "amount": 3000,
+    "agent_id": "AG-1",
+    "geo": "Rajshahi",
+    "memo": "পুরস্কার এর টাকা"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-SE"
+    ],
+    "actions": [],
+    "balance_after": 290000,
+    "facts": {
+     "counterparty.is_new": null,
+     "f.mins_since_device_change": 70,
+     "txn.geo_is_home": true
+    }
+   },
+   "_note": "is_new missing on cash-out but device change 70 <= 120; Bangla keyword"
+  },
+  {
+   "event": {
+    "session_id": "SYN-09",
+    "seq": 7,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:15:00+06:00",
+    "received_at": "2026-12-10T23:15:02+06:00",
+    "customer": {
+     "id": "C-1102",
+     "segment": "GENERAL",
+     "age_band": "46-59",
+     "account_age_days": 1200,
+     "last_active_days": 400,
+     "avg_monthly_out": 10000,
+     "home_geo": "Khulna"
+    },
+    "account_id": "A-1102",
+    "amount": 500,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "DORMANT_REACTIVATION"
+    ],
+    "matched_rules": [
+     "R-DR"
+    ],
+    "actions": [
+     {
+      "type": "FREEZE",
+      "account_id": "A-1102"
+     }
+    ],
+    "balance_after": 150000,
+    "facts": {
+     "counterparty.is_new": null,
+     "f.mins_since_device_change": null,
+     "txn.geo_is_home": null
+    }
+   },
+   "_note": "400 >= 180; geo_is_home missing on card -> leaf false -> not true; stop; R-SE facts still reported"
+  },
+  {
+   "event": {
+    "session_id": "SYN-09",
+    "seq": 8,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:20:00+06:00",
+    "received_at": "2026-12-10T23:20:02+06:00",
+    "customer": {
+     "id": "C-1102",
+     "segment": "GENERAL",
+     "age_band": "46-59",
+     "account_age_days": 1200,
+     "last_active_days": 400,
+     "avg_monthly_out": 10000,
+     "home_geo": "Khulna"
+    },
+    "account_id": "A-1102",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Khulna",
+    "counterparty": {
+     "account_id": "X-9",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 150000
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-09",
+    "seq": 9,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T23:25:00+06:00",
+    "received_at": "2026-12-10T23:25:02+06:00",
+    "customer": {
+     "id": "C-1103",
+     "segment": "GENERAL",
+     "age_band": "46-59",
+     "account_age_days": 1200,
+     "last_active_days": 200,
+     "avg_monthly_out": 10000,
+     "home_geo": "Sylhet"
+    },
+    "account_id": "A-1103",
+    "amount": 2000,
+    "agent_id": "AG-1",
+    "geo": "Sylhet"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 48000,
+    "facts": {
+     "counterparty.is_new": null,
+     "f.mins_since_device_change": null,
+     "txn.geo_is_home": true
+    }
+   },
+   "_note": "dormant but at home: not(true)=false"
+  },
+  {
+   "event": {
+    "session_id": "SYN-09",
+    "seq": 10,
+    "type": "RULES_UPDATE",
+    "ts": "2026-12-10T23:30:00+06:00",
+    "received_at": "2026-12-10T23:30:00+06:00",
+    "rules": {
+     "version": "R-3",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-DR",
+       "priority": 5,
+       "enabled": false,
+       "text": "When the customer's last activity before tonight was at least 180 days ago and it is not the case that the payment's place is exactly their home city or district, decline it as a dormant reactivation, freeze the account and don't check any further rules."
+      },
+      {
+       "id": "R-SE",
+       "priority": 10,
+       "enabled": true,
+       "text": "Hold it for the analysts as a social engineering scam, and keep checking the rest, when three things come together: the customer is in the 60+ age band, the customer's memo contains any of these, ignoring case: \"prize\", \"lottery\", \"পুরস্কার\", and either this customer has never paid the payee before or their latest device change was 120 minutes ago or less."
+      }
+     ]
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-09",
+    "seq": 11,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:40:00+06:00",
+    "received_at": "2026-12-10T23:40:02+06:00",
+    "customer": {
+     "id": "C-1101",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "account_age_days": 1200,
+     "last_active_days": 3,
+     "avg_monthly_out": 15000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1101",
+    "amount": 1000,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 289000,
+    "facts": {
+     "counterparty.is_new": null,
+     "f.mins_since_device_change": 100
+    }
+   },
+   "_note": "R-DR disabled: its fact txn.geo_is_home not reported; card has no memo",
+   "forbid_facts": [
+    "txn.geo_is_home"
+   ]
+  },
+  {
+   "event": {
+    "session_id": "SYN-09",
+    "seq": 12,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:50:00+06:00",
+    "received_at": "2026-12-10T23:50:02+06:00",
+    "customer": {
+     "id": "C-1101",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "account_age_days": 1200,
+     "last_active_days": 3,
+     "avg_monthly_out": 15000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1101",
+    "amount": 4000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-3",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "memo": "PRIZE claim"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-SE"
+    ],
+    "actions": [],
+    "balance_after": 285000,
+    "facts": {
+     "counterparty.is_new": true,
+     "f.mins_since_device_change": 110
+    }
+   },
+   "forbid_facts": [
+    "txn.geo_is_home"
+   ]
+  },
+  {
+   "event": {
+    "session_id": "SYN-09",
+    "seq": 13,
+    "type": "TRANSFER",
+    "ts": "2026-12-11T00:05:00+06:00",
+    "received_at": "2026-12-11T00:05:02+06:00",
+    "customer": {
+     "id": "C-1101",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "account_age_days": 1200,
+     "last_active_days": 3,
+     "avg_monthly_out": 15000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1101",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-3",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "memo": "prize"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-SE"
+    ],
+    "actions": [],
+    "balance_after": 284000,
+    "facts": {
+     "counterparty.is_new": true,
+     "f.mins_since_device_change": 125
+    }
+   },
+   "_note": "125 > 120 but payee new"
+  },
+  {
+   "event": {
+    "session_id": "SYN-09",
+    "seq": 14,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-11T00:10:00+06:00",
+    "received_at": "2026-12-11T00:10:02+06:00",
+    "customer": {
+     "id": "C-1103",
+     "segment": "GENERAL",
+     "age_band": "46-59",
+     "account_age_days": 1200,
+     "last_active_days": 200,
+     "avg_monthly_out": 10000,
+     "home_geo": "Sylhet"
+    },
+    "account_id": "A-1103",
+    "amount": 100,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 47900,
+    "facts": {
+     "counterparty.is_new": null,
+     "f.mins_since_device_change": null
+    }
+   },
+   "_note": "away from home but R-DR disabled"
+  },
+  {
+   "event": {
+    "session_id": "SYN-09",
+    "seq": 15,
+    "type": "SESSION_END",
+    "ts": "2026-12-11T00:30:00+06:00",
+    "received_at": "2026-12-11T00:30:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

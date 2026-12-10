@@ -1,0 +1,440 @@
+{
+ "_comment": "Cash-out and outgoing features introduced by a RULES_UPDATE after events happened (history from before the update counts): f.agents_90m (current counts), f.cash_count_60m, f.cash_max_45m, f.cashouts_10m, f.last_out_memo / f.last_memo (missing when the latest such event has no memo), f.mins_since_out, f.out_cnt_60m, f.out_count_10m/15m/20m/25m.",
+ "night": "SYN-14",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "SYN-14",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T21:50:00+06:00",
+    "received_at": "2026-12-10T21:50:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T21:50:00+06:00",
+     "night_end": "2026-12-11T05:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1601",
+       "customer_id": "C-1601",
+       "balance": 300000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": []
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-14",
+    "seq": 2,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:02+06:00",
+    "customer": {
+     "id": "C-1601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1601",
+    "amount": 1000,
+    "agent_id": "AG-1",
+    "geo": "Dhaka",
+    "memo": "Hundi payment"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 299000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-14",
+    "seq": 3,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "received_at": "2026-12-10T22:05:02+06:00",
+    "customer": {
+     "id": "C-1601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1601",
+    "amount": 2000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-16",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-02-02"
+    },
+    "memo": "gift"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 297000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-14",
+    "seq": 4,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "received_at": "2026-12-10T22:10:02+06:00",
+    "customer": {
+     "id": "C-1601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1601",
+    "amount": 500,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 296500,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-14",
+    "seq": 5,
+    "type": "RULES_UPDATE",
+    "ts": "2026-12-10T22:15:00+06:00",
+    "received_at": "2026-12-10T22:15:00+06:00",
+    "rules": {
+     "version": "R-2",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-AG",
+       "priority": 10,
+       "enabled": true,
+       "text": "If the number of different MFS agents that paid out MFS cash-outs from the same account in the 90 minutes before this event, counting this event if it is itself a cash-out, is 3 or more, hold it for the analysts as mule activity, and keep checking the rest."
+      },
+      {
+       "id": "R-CASH",
+       "priority": 20,
+       "enabled": true,
+       "text": "Decline it as mule activity, and keep checking the rest, when any one of these is true: the number of earlier MFS cash-outs by the same customer in the 60 minutes before this one is 10 or more; the number of earlier MFS cash-outs from the same account in the 10 minutes before this one is 10 or more; the largest amount among earlier MFS cash-outs from the same account in the 45 minutes before this one is 90000 Taka or more."
+      },
+      {
+       "id": "R-LM",
+       "priority": 30,
+       "enabled": true,
+       "text": "If the memo on the latest earlier transfer or MFS cash-out from the same account contains any of these, ignoring case: \"hundi\", hold it for the analysts as mule activity, and keep checking the rest."
+      },
+      {
+       "id": "R-LT",
+       "priority": 40,
+       "enabled": true,
+       "text": "If the memo on the latest earlier transfer from the same account is \"never-used\", decline it as mule activity, and keep checking the rest."
+      },
+      {
+       "id": "R-OUT",
+       "priority": 50,
+       "enabled": true,
+       "text": "Hold it for the analysts as an account takeover when any one of these is true: the whole minutes since the latest earlier outgoing payment (a transfer, MFS cash-out, card payment or bill payment) from the same account is less than 0; the number of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 60 minutes before this one is 20 or more; the number of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 20 or more; the number of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 15 minutes before this one is 20 or more; the number of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 20 minutes before this one is 20 or more; the number of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 25 minutes before this one is 20 or more. Keep checking the rest."
+      }
+     ]
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_compiled": "R-AG f.agents_90m gte 3; R-CASH any[f.cash_count_60m gte 10, f.cashouts_10m gte 10, f.cash_max_45m gte 90000]; R-LM f.last_out_memo contains_any [hundi]; R-LT f.last_memo eq never-used; R-OUT any[f.mins_since_out lt 0, f.out_cnt_60m gte 20, f.out_count_10m/15m/20m/25m gte 20]"
+  },
+  {
+   "event": {
+    "session_id": "SYN-14",
+    "seq": 6,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "received_at": "2026-12-10T22:20:02+06:00",
+    "customer": {
+     "id": "C-1601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1601",
+    "amount": 1500,
+    "agent_id": "AG-2",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 295000,
+    "facts": {
+     "f.agents_90m": 2,
+     "f.cash_count_60m": 1,
+     "f.cash_max_45m": 1000,
+     "f.cashouts_10m": 0,
+     "f.last_out_memo": "gift",
+     "f.last_memo": "gift",
+     "f.mins_since_out": 10,
+     "f.out_cnt_60m": 3,
+     "f.out_count_10m": 1,
+     "f.out_count_15m": 2,
+     "f.out_count_20m": 3,
+     "f.out_count_25m": 3
+    }
+   },
+   "_note": "agents AG-1 + current AG-2; latest transfer/cash-out before is seq3 'gift'"
+  },
+  {
+   "event": {
+    "session_id": "SYN-14",
+    "seq": 7,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T22:25:00+06:00",
+    "received_at": "2026-12-10T22:25:02+06:00",
+    "customer": {
+     "id": "C-1601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1601",
+    "amount": 2000,
+    "agent_id": "AG-3",
+    "geo": "Dhaka",
+    "memo": "HUNDI"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-AG"
+    ],
+    "actions": [],
+    "balance_after": 293000,
+    "facts": {
+     "f.agents_90m": 3,
+     "f.cash_count_60m": 2,
+     "f.cash_max_45m": 1500,
+     "f.cashouts_10m": 1,
+     "f.last_out_memo": null,
+     "f.last_memo": "gift",
+     "f.mins_since_out": 5,
+     "f.out_cnt_60m": 4,
+     "f.out_count_10m": 1,
+     "f.out_count_15m": 2,
+     "f.out_count_20m": 3,
+     "f.out_count_25m": 4
+    }
+   },
+   "_note": "latest transfer/cash-out is seq6 with no memo -> null; 25m [22:00,22:25] includes 22:00"
+  },
+  {
+   "event": {
+    "session_id": "SYN-14",
+    "seq": 8,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "received_at": "2026-12-10T22:30:02+06:00",
+    "customer": {
+     "id": "C-1601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1601",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-17",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-02-02"
+    },
+    "memo": null
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-AG",
+     "R-LM"
+    ],
+    "actions": [],
+    "balance_after": 292000,
+    "facts": {
+     "f.agents_90m": 3,
+     "f.cash_count_60m": 3,
+     "f.cash_max_45m": 2000,
+     "f.cashouts_10m": 2,
+     "f.last_out_memo": "HUNDI",
+     "f.last_memo": "gift",
+     "f.mins_since_out": 5,
+     "f.out_cnt_60m": 5,
+     "f.out_count_10m": 2,
+     "f.out_count_15m": 2,
+     "f.out_count_20m": 3,
+     "f.out_count_25m": 4
+    }
+   },
+   "_note": "transfer is not a cash-out: 3 agents from earlier; last_out_memo 'HUNDI' matches ignoring case; 10m [22:20,22:30]: 22:20, 22:25"
+  },
+  {
+   "event": {
+    "session_id": "SYN-14",
+    "seq": 9,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T23:55:00+06:00",
+    "received_at": "2026-12-10T23:55:02+06:00",
+    "customer": {
+     "id": "C-1601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1601",
+    "amount": 300,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 291700,
+    "facts": {
+     "f.agents_90m": 1,
+     "f.cash_count_60m": 0,
+     "f.cash_max_45m": null,
+     "f.cashouts_10m": 0,
+     "f.last_out_memo": null,
+     "f.last_memo": null,
+     "f.mins_since_out": 85,
+     "f.out_cnt_60m": 0,
+     "f.out_count_10m": 0,
+     "f.out_count_15m": 0,
+     "f.out_count_20m": 0,
+     "f.out_count_25m": 0
+    }
+   },
+   "_note": "agents [22:25,23:55]: AG-3 only; latest transfer seq8 memo null"
+  },
+  {
+   "event": {
+    "session_id": "SYN-14",
+    "seq": 10,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:59:00+06:00",
+    "received_at": "2026-12-10T23:59:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

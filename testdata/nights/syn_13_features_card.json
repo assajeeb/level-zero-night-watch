@@ -1,0 +1,546 @@
+{
+ "_comment": "Card features f.card_30m, f.card_cnt_5m, f.card_count_10m, f.card_txn_15m, f.small_card_10m, f.card_max_120m (current counts: first payment = its own amount), f.card_max_30m (missing when none), plus txn.hour, txn.amount_pct_of_monthly_avg, txn.geo_is_home (missing on card/bill). Window boundaries included; declined card payments still count; card features null on non-card events (no card_id).",
+ "night": "SYN-13",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "SYN-13",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T21:50:00+06:00",
+    "received_at": "2026-12-10T21:50:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T21:50:00+06:00",
+     "night_end": "2026-12-11T05:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1501",
+       "customer_id": "C-1501",
+       "balance": 200000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-CT1",
+        "priority": 10,
+        "enabled": true,
+        "text": "If both the number of earlier card payments of 100 Taka or less with the same card in the 10 minutes before this one is 2 or more and the amount is 1000 Taka or more, decline it as card testing, and keep checking the rest."
+       },
+       {
+        "id": "R-CT2",
+        "priority": 20,
+        "enabled": true,
+        "text": "Hold it for the analysts as card testing when any one of these is true: the number of earlier card payments with the same card in the 5 minutes before this one is 5 or more; the number of earlier card payments with the same card in the 10 minutes before this one is 6 or more; the number of earlier card payments with the same card in the 15 minutes before this one is 7 or more; the number of earlier card payments with the same card in the 30 minutes before this one is 8 or more. Keep checking the rest."
+       },
+       {
+        "id": "R-CT3",
+        "priority": 30,
+        "enabled": true,
+        "text": "If either the largest amount among card payments with the same card in the 120 minutes before this one, counting this payment too, is 50000 Taka or more, or the largest amount among earlier card payments with the same card in the 30 minutes before this one is 40000 Taka or more, decline it as card testing, and keep checking the rest."
+       },
+       {
+        "id": "R-HR",
+        "priority": 40,
+        "enabled": true,
+        "text": "Hold it for the analysts as an account takeover when all of these are true: the hour on a Dhaka clock when this payment happened is 3 or less; the amount as a whole percentage of the customer's average monthly outgoing amount is 500 or more; and it is not the case that this payment was made in the customer's home city. Keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_compiled": "R-CT1 all[f.small_card_10m gte 2, event.amount gte 1000]; R-CT2 any[f.card_cnt_5m gte 5, f.card_count_10m gte 6, f.card_txn_15m gte 7, f.card_30m gte 8]; R-CT3 any[f.card_max_120m gte 50000, f.card_max_30m gte 40000]; R-HR all[txn.hour lte 3, txn.amount_pct_of_monthly_avg gte 500, not(txn.geo_is_home eq true)]"
+  },
+  {
+   "event": {
+    "session_id": "SYN-13",
+    "seq": 2,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:02+06:00",
+    "customer": {
+     "id": "C-1501",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 10000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1501",
+    "amount": 50,
+    "card_id": "K-15",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 199950,
+    "facts": {
+     "f.small_card_10m": 0,
+     "f.card_cnt_5m": 0,
+     "f.card_count_10m": 0,
+     "f.card_txn_15m": 0,
+     "f.card_30m": 0,
+     "f.card_max_120m": 50,
+     "f.card_max_30m": null,
+     "txn.hour": 22,
+     "txn.amount_pct_of_monthly_avg": 0,
+     "txn.geo_is_home": null
+    }
+   },
+   "_note": "first card payment: max_120m counts itself; max_30m missing; 50*100/10000=0"
+  },
+  {
+   "event": {
+    "session_id": "SYN-13",
+    "seq": 3,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "received_at": "2026-12-10T22:02:02+06:00",
+    "customer": {
+     "id": "C-1501",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 10000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1501",
+    "amount": 80,
+    "card_id": "K-15",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 199870,
+    "facts": {
+     "f.small_card_10m": 1,
+     "f.card_cnt_5m": 1,
+     "f.card_count_10m": 1,
+     "f.card_txn_15m": 1,
+     "f.card_30m": 1,
+     "f.card_max_120m": 80,
+     "f.card_max_30m": 50,
+     "txn.hour": 22,
+     "txn.amount_pct_of_monthly_avg": 0,
+     "txn.geo_is_home": null
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-13",
+    "seq": 4,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:07:00+06:00",
+    "received_at": "2026-12-10T22:07:02+06:00",
+    "customer": {
+     "id": "C-1501",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 10000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1501",
+    "amount": 1500,
+    "card_id": "K-15",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-CT1"
+    ],
+    "actions": [],
+    "balance_after": 199870,
+    "facts": {
+     "f.small_card_10m": 2,
+     "f.card_cnt_5m": 1,
+     "f.card_count_10m": 2,
+     "f.card_txn_15m": 2,
+     "f.card_30m": 2,
+     "f.card_max_120m": 1500,
+     "f.card_max_30m": 80,
+     "txn.hour": 22,
+     "txn.amount_pct_of_monthly_avg": 15,
+     "txn.geo_is_home": null
+    }
+   },
+   "_note": "5m window [22:02,22:07] includes 22:02; two earlier <=100"
+  },
+  {
+   "event": {
+    "session_id": "SYN-13",
+    "seq": 5,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:13:00+06:00",
+    "received_at": "2026-12-10T22:13:02+06:00",
+    "customer": {
+     "id": "C-1501",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 10000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1501",
+    "amount": 45000,
+    "card_id": "K-16",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 154870,
+    "facts": {
+     "f.small_card_10m": 0,
+     "f.card_cnt_5m": 0,
+     "f.card_count_10m": 0,
+     "f.card_txn_15m": 0,
+     "f.card_30m": 0,
+     "f.card_max_120m": 45000,
+     "f.card_max_30m": null,
+     "txn.hour": 22,
+     "txn.amount_pct_of_monthly_avg": 450,
+     "txn.geo_is_home": null
+    }
+   },
+   "_note": "other card"
+  },
+  {
+   "event": {
+    "session_id": "SYN-13",
+    "seq": 6,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:14:00+06:00",
+    "received_at": "2026-12-10T22:14:02+06:00",
+    "customer": {
+     "id": "C-1501",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 10000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1501",
+    "amount": 60000,
+    "card_id": "K-16",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-CT3"
+    ],
+    "actions": [],
+    "balance_after": 154870,
+    "facts": {
+     "f.small_card_10m": 0,
+     "f.card_cnt_5m": 1,
+     "f.card_count_10m": 1,
+     "f.card_txn_15m": 1,
+     "f.card_30m": 1,
+     "f.card_max_120m": 60000,
+     "f.card_max_30m": 45000,
+     "txn.hour": 22,
+     "txn.amount_pct_of_monthly_avg": 600,
+     "txn.geo_is_home": null
+    }
+   },
+   "_note": "max_120m includes current 60000"
+  },
+  {
+   "event": {
+    "session_id": "SYN-13",
+    "seq": 7,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:17:00+06:00",
+    "received_at": "2026-12-10T22:17:02+06:00",
+    "customer": {
+     "id": "C-1501",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 10000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1501",
+    "amount": 100,
+    "card_id": "K-15",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 154770,
+    "facts": {
+     "f.small_card_10m": 0,
+     "f.card_cnt_5m": 0,
+     "f.card_count_10m": 1,
+     "f.card_txn_15m": 2,
+     "f.card_30m": 3,
+     "f.card_max_120m": 1500,
+     "f.card_max_30m": 1500,
+     "txn.hour": 22,
+     "txn.amount_pct_of_monthly_avg": 1,
+     "txn.geo_is_home": null
+    }
+   },
+   "_note": "K-15 earlier 22:00(50), 22:02(80), 22:07(1500 declined). 10m [22:07,22:17]: 1 (1500, not small); 15m [22:02,22:17]: 2; 30m: 3"
+  },
+  {
+   "event": {
+    "session_id": "SYN-13",
+    "seq": 8,
+    "type": "TRANSFER",
+    "ts": "2026-12-11T02:30:00+06:00",
+    "received_at": "2026-12-11T02:30:02+06:00",
+    "customer": {
+     "id": "C-1501",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 10000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1501",
+    "amount": 60000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Chittagong",
+    "counterparty": {
+     "account_id": "X-15",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-HR"
+    ],
+    "actions": [],
+    "balance_after": 94770,
+    "facts": {
+     "f.small_card_10m": null,
+     "f.card_cnt_5m": null,
+     "f.card_count_10m": null,
+     "f.card_txn_15m": null,
+     "f.card_30m": null,
+     "f.card_max_120m": null,
+     "f.card_max_30m": null,
+     "txn.hour": 2,
+     "txn.amount_pct_of_monthly_avg": 600,
+     "txn.geo_is_home": false
+    }
+   },
+   "_note": "no card_id -> card features null; hour 2; 600%; away from home"
+  },
+  {
+   "event": {
+    "session_id": "SYN-13",
+    "seq": 9,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-11T02:40:00+06:00",
+    "received_at": "2026-12-11T02:40:02+06:00",
+    "customer": {
+     "id": "C-1501",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 10000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1501",
+    "amount": 1000,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 93770,
+    "facts": {
+     "f.small_card_10m": null,
+     "f.card_cnt_5m": null,
+     "f.card_count_10m": null,
+     "f.card_txn_15m": null,
+     "f.card_30m": null,
+     "f.card_max_120m": null,
+     "f.card_max_30m": null,
+     "txn.hour": 2,
+     "txn.amount_pct_of_monthly_avg": 10,
+     "txn.geo_is_home": true
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-13",
+    "seq": 10,
+    "type": "BILL_PAY",
+    "ts": "2026-12-11T02:45:00+06:00",
+    "received_at": "2026-12-11T02:45:02+06:00",
+    "customer": {
+     "id": "C-1501",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 10000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1501",
+    "amount": 500,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 93270,
+    "facts": {
+     "f.small_card_10m": null,
+     "f.card_cnt_5m": null,
+     "f.card_count_10m": null,
+     "f.card_txn_15m": null,
+     "f.card_30m": null,
+     "f.card_max_120m": null,
+     "f.card_max_30m": null,
+     "txn.hour": 2,
+     "txn.amount_pct_of_monthly_avg": 5,
+     "txn.geo_is_home": null
+    }
+   },
+   "_note": "bill has no geo -> geo_is_home missing; pct 5 < 500"
+  },
+  {
+   "event": {
+    "session_id": "SYN-13",
+    "seq": 11,
+    "type": "SESSION_END",
+    "ts": "2026-12-11T03:00:00+06:00",
+    "received_at": "2026-12-11T03:00:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

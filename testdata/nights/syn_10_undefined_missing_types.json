@@ -1,0 +1,508 @@
+{
+ "_comment": "Undefined facts (a risk score, failed logins in 50 minutes: not in the keyword table -> missing -> leaf false, 'it is not the case that' -> true; not graded in facts), is_missing on absent memo vs empty string, type mismatches ('the string \"30\"', 'the number 1') never match, not_in on a missing fact is false, 30-minute window includes its boundary.",
+ "night": "SYN-10",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "SYN-10",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T21:50:00+06:00",
+    "received_at": "2026-12-10T21:50:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T21:50:00+06:00",
+     "night_end": "2026-12-11T05:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1201",
+       "customer_id": "C-1201",
+       "balance": 100000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-RISK",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the customer's risk score is 80 or more, decline it as an account takeover, and keep checking the rest."
+       },
+       {
+        "id": "R-NF50",
+        "priority": 20,
+        "enabled": true,
+        "text": "Hold it for the analysts as an account takeover when both of these hold: it is not the case that the customer failed to log in 1 or more times in the 50 minutes before this event, and the amount is 10000 Taka or more. Keep checking the rest."
+       },
+       {
+        "id": "R-F30",
+        "priority": 30,
+        "enabled": true,
+        "text": "If both the customer has failed to log in 2 or more times in the 30 minutes before this event and the amount is less than 10000 Taka, decline it as an account takeover, and keep checking the rest."
+       },
+       {
+        "id": "R-MEMO",
+        "priority": 40,
+        "enabled": true,
+        "text": "If both the memo the customer wrote is missing or null and the amount is less than 100 Taka, decline it as card testing, and keep checking the rest."
+       },
+       {
+        "id": "R-TYPE",
+        "priority": 50,
+        "enabled": true,
+        "text": "If either the customer's account age in days equals the string \"30\" or whether the payee is new equals the number 1, hold it for the analysts as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-NOTIN",
+        "priority": 60,
+        "enabled": true,
+        "text": "If the merchant's country is none of these: \"BD\", decline it as card testing, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_compiled": [
+    {
+     "id": "R-RISK",
+     "when": {
+      "fact": "<undefined risk score>",
+      "op": "gte",
+      "value": 80
+     }
+    },
+    {
+     "id": "R-NF50",
+     "when": {
+      "all": [
+       {
+        "not": {
+         "fact": "f.failed_logins_50m",
+         "op": "gte",
+         "value": 1
+        }
+       },
+       {
+        "fact": "event.amount",
+        "op": "gte",
+        "value": 10000
+       }
+      ]
+     }
+    },
+    {
+     "id": "R-F30",
+     "when": {
+      "all": [
+       {
+        "fact": "f.failed_logins_30m",
+        "op": "gte",
+        "value": 2
+       },
+       {
+        "fact": "event.amount",
+        "op": "lt",
+        "value": 10000
+       }
+      ]
+     }
+    },
+    {
+     "id": "R-MEMO",
+     "when": {
+      "all": [
+       {
+        "fact": "event.memo",
+        "op": "is_missing"
+       },
+       {
+        "fact": "event.amount",
+        "op": "lt",
+        "value": 100
+       }
+      ]
+     }
+    },
+    {
+     "id": "R-TYPE",
+     "when": {
+      "any": [
+       {
+        "fact": "event.customer.account_age_days",
+        "op": "eq",
+        "value": "30"
+       },
+       {
+        "fact": "counterparty.is_new",
+        "op": "eq",
+        "value": 1
+       }
+      ]
+     }
+    },
+    {
+     "id": "R-NOTIN",
+     "when": {
+      "fact": "event.merchant.country",
+      "op": "not_in",
+      "value": [
+       "BD"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "event": {
+    "session_id": "SYN-10",
+    "seq": 2,
+    "type": "LOGIN",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:02+06:00",
+    "customer": {
+     "id": "C-1201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 30,
+     "last_active_days": 1,
+     "avg_monthly_out": 20000,
+     "home_geo": "Dhaka"
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-10",
+    "seq": 3,
+    "type": "LOGIN",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "received_at": "2026-12-10T22:10:02+06:00",
+    "customer": {
+     "id": "C-1201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 30,
+     "last_active_days": 1,
+     "avg_monthly_out": 20000,
+     "home_geo": "Dhaka"
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-10",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:35:00+06:00",
+    "received_at": "2026-12-10T22:35:02+06:00",
+    "customer": {
+     "id": "C-1201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 30,
+     "last_active_days": 1,
+     "avg_monthly_out": 20000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1201",
+    "amount": 15000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-12",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-NF50"
+    ],
+    "actions": [],
+    "balance_after": 85000,
+    "facts": {
+     "f.failed_logins_30m": 1,
+     "counterparty.is_new": true
+    }
+   },
+   "_note": "undefined 50m feature -> not() true; 30m window [22:05,22:35] has 1 fail; is_new eq the number 1 never matches"
+  },
+  {
+   "event": {
+    "session_id": "SYN-10",
+    "seq": 5,
+    "type": "LOGIN",
+    "ts": "2026-12-10T22:36:00+06:00",
+    "received_at": "2026-12-10T22:36:02+06:00",
+    "customer": {
+     "id": "C-1201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 30,
+     "last_active_days": 1,
+     "avg_monthly_out": 20000,
+     "home_geo": "Dhaka"
+    },
+    "device_id": "D-9",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-10",
+    "seq": 6,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "received_at": "2026-12-10T22:40:02+06:00",
+    "customer": {
+     "id": "C-1201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 30,
+     "last_active_days": 1,
+     "avg_monthly_out": 20000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1201",
+    "amount": 5000,
+    "agent_id": "AG-1",
+    "geo": "Dhaka",
+    "memo": null
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-F30"
+    ],
+    "actions": [],
+    "balance_after": 85000,
+    "facts": {
+     "f.failed_logins_30m": 2,
+     "counterparty.is_new": null
+    }
+   },
+   "_note": "window [22:10,22:40] includes 22:10 boundary + 22:36 = 2; memo null but amount >= 100"
+  },
+  {
+   "event": {
+    "session_id": "SYN-10",
+    "seq": 7,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:41:00+06:00",
+    "received_at": "2026-12-10T22:41:02+06:00",
+    "customer": {
+     "id": "C-1201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 30,
+     "last_active_days": 1,
+     "avg_monthly_out": 20000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1201",
+    "amount": 50,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-MEMO"
+    ],
+    "actions": [],
+    "balance_after": 85000,
+    "facts": {
+     "f.failed_logins_30m": 1,
+     "counterparty.is_new": null
+    }
+   },
+   "_note": "card has no memo -> missing; [22:11,22:41] -> 1 fail; country BD -> not_in false"
+  },
+  {
+   "event": {
+    "session_id": "SYN-10",
+    "seq": 8,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:50:00+06:00",
+    "received_at": "2026-12-10T22:50:02+06:00",
+    "customer": {
+     "id": "C-1201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 30,
+     "last_active_days": 1,
+     "avg_monthly_out": 20000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1201",
+    "amount": 99,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-12",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "memo": ""
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 84901,
+    "facts": {
+     "f.failed_logins_30m": 1,
+     "counterparty.is_new": true
+    }
+   },
+   "_note": "empty memo is present -> is_missing false; merchant country missing on transfer -> not_in false"
+  },
+  {
+   "event": {
+    "session_id": "SYN-10",
+    "seq": 9,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:55:00+06:00",
+    "received_at": "2026-12-10T22:55:02+06:00",
+    "customer": {
+     "id": "C-1201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 30,
+     "last_active_days": 1,
+     "avg_monthly_out": 20000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1201",
+    "amount": 200,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "SG"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-NOTIN"
+    ],
+    "actions": [],
+    "balance_after": 84901,
+    "facts": {
+     "f.failed_logins_30m": 1,
+     "counterparty.is_new": null
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-10",
+    "seq": 10,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,562 @@
+{
+ "_comment": "Payee/sum features: f.senders_15m, f.cp_senders_30m, f.senders_to_cp_60m (current counts), f.payers_60m (current does not), f.out_new_sum_90m, f.tr_max_60m, f.out_sum_15m/30m/60m/90m, f.out_sum_30m_inc, counterparty.first_seen_days (Dhaka calendar days, crosses midnight), counterparty.mins_since_beneficiary_add (same customer only). Payee features null on a cash-out.",
+ "night": "SYN-15",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "SYN-15",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T21:50:00+06:00",
+    "received_at": "2026-12-10T21:50:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T21:50:00+06:00",
+     "night_end": "2026-12-11T05:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1701",
+       "customer_id": "C-1701",
+       "balance": 500000
+      },
+      {
+       "account_id": "A-1702",
+       "customer_id": "C-1702",
+       "balance": 500000
+      },
+      {
+       "account_id": "A-1703",
+       "customer_id": "C-1703",
+       "balance": 500000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-MULE",
+        "priority": 10,
+        "enabled": true,
+        "text": "Hold it for the analysts as mule activity when either the number of different accounts that sent transfers to the same payee account in the 15 minutes before this event, counting this transfer, is 3 or more, or the number of different accounts that sent transfers to the same payee account in the 30 minutes before this event, counting this transfer, is 4 or more. Keep checking the rest."
+       },
+       {
+        "id": "R-MULE2",
+        "priority": 20,
+        "enabled": true,
+        "text": "If either the number of different accounts that sent earlier transfers to the same payee account in the 60 minutes before this one is 5 or more, or the number of different accounts that sent transfers to the same payee account in the 60 minutes before this event, counting this transfer, is 6 or more, decline it as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-NEW",
+        "priority": 30,
+        "enabled": true,
+        "text": "If the total amount of earlier transfers from the same account to payees it had never paid before, in the 90 minutes before this one, is 100000 Taka or more, decline it as a social engineering scam, and keep checking the rest."
+       },
+       {
+        "id": "R-BEN",
+        "priority": 40,
+        "enabled": true,
+        "text": "Hold it for the analysts as a social engineering scam when both of these hold: the full minutes since this customer last added this payee as a beneficiary is 10 or less, and the amount is 20000 Taka or more. Keep checking the rest."
+       },
+       {
+        "id": "R-SUM",
+        "priority": 50,
+        "enabled": true,
+        "text": "Decline it as an account takeover, and keep checking the rest, when any one of these is true: the total amount of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 15 minutes before this one is 900000 Taka or more; the total amount of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one is 900000 Taka or more; the total amount of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 60 minutes before this one is 900000 Taka or more; the total amount of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 90 minutes before this one is 900000 Taka or more; the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one, counting this payment too, is 900000 Taka or more; the largest amount among earlier transfers from the same account in the 60 minutes before this one is 900000 Taka or more; the number of days ago, counted on a Dhaka calendar, that the customer first paid this payee is less than 0."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_compiled": "R-MULE any[f.senders_15m gte 3, f.cp_senders_30m gte 4]; R-MULE2 any[f.payers_60m gte 5, f.senders_to_cp_60m gte 6]; R-NEW f.out_new_sum_90m gte 100000; R-BEN all[counterparty.mins_since_beneficiary_add lte 10, event.amount gte 20000]; R-SUM any[f.out_sum_15m/30m/60m/90m gte 900000, f.out_sum_30m_inc gte 900000, f.tr_max_60m gte 900000, counterparty.first_seen_days lt 0]"
+  },
+  {
+   "event": {
+    "session_id": "SYN-15",
+    "seq": 2,
+    "type": "BENEFICIARY_ADD",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:02+06:00",
+    "customer": {
+     "id": "C-1701",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "beneficiary": {
+     "account_id": "X-M",
+     "bank": "Eastern Bank",
+     "name": "Payee"
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-15",
+    "seq": 3,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "received_at": "2026-12-10T22:05:02+06:00",
+    "customer": {
+     "id": "C-1701",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1701",
+    "amount": 10000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-M",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 490000,
+    "facts": {
+     "f.senders_15m": 1,
+     "f.cp_senders_30m": 1,
+     "f.payers_60m": 0,
+     "f.senders_to_cp_60m": 1,
+     "f.out_new_sum_90m": 0,
+     "counterparty.mins_since_beneficiary_add": 5,
+     "f.out_sum_15m": 0,
+     "f.out_sum_30m": 0,
+     "f.out_sum_60m": 0,
+     "f.out_sum_90m": 0,
+     "f.out_sum_30m_inc": 10000,
+     "f.tr_max_60m": null,
+     "counterparty.first_seen_days": null
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-15",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:08:00+06:00",
+    "received_at": "2026-12-10T22:08:02+06:00",
+    "customer": {
+     "id": "C-1702",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1702",
+    "amount": 25000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-M",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 475000,
+    "facts": {
+     "f.senders_15m": 2,
+     "f.cp_senders_30m": 2,
+     "f.payers_60m": 1,
+     "f.senders_to_cp_60m": 2,
+     "f.out_new_sum_90m": 0,
+     "counterparty.mins_since_beneficiary_add": null,
+     "f.out_sum_15m": 0,
+     "f.out_sum_30m": 0,
+     "f.out_sum_60m": 0,
+     "f.out_sum_90m": 0,
+     "f.out_sum_30m_inc": 25000,
+     "f.tr_max_60m": null,
+     "counterparty.first_seen_days": null
+    }
+   },
+   "_note": "C-1702 never added X-M -> null"
+  },
+  {
+   "event": {
+    "session_id": "SYN-15",
+    "seq": 5,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:12:00+06:00",
+    "received_at": "2026-12-10T22:12:02+06:00",
+    "customer": {
+     "id": "C-1701",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1701",
+    "amount": 30000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-M",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 460000,
+    "facts": {
+     "f.senders_15m": 2,
+     "f.cp_senders_30m": 2,
+     "f.payers_60m": 2,
+     "f.senders_to_cp_60m": 2,
+     "f.out_new_sum_90m": 10000,
+     "counterparty.mins_since_beneficiary_add": 12,
+     "f.out_sum_15m": 10000,
+     "f.out_sum_30m": 10000,
+     "f.out_sum_60m": 10000,
+     "f.out_sum_90m": 10000,
+     "f.out_sum_30m_inc": 40000,
+     "f.tr_max_60m": 10000,
+     "counterparty.first_seen_days": null
+    }
+   },
+   "_note": "distinct senders A-1701, A-1702; benef 12 > 10"
+  },
+  {
+   "event": {
+    "session_id": "SYN-15",
+    "seq": 6,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "received_at": "2026-12-10T22:20:02+06:00",
+    "customer": {
+     "id": "C-1703",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1703",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-M",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-MULE"
+    ],
+    "actions": [],
+    "balance_after": 495000,
+    "facts": {
+     "f.senders_15m": 3,
+     "f.cp_senders_30m": 3,
+     "f.payers_60m": 2,
+     "f.senders_to_cp_60m": 3,
+     "f.out_new_sum_90m": 0,
+     "counterparty.mins_since_beneficiary_add": null,
+     "f.out_sum_15m": 0,
+     "f.out_sum_30m": 0,
+     "f.out_sum_60m": 0,
+     "f.out_sum_90m": 0,
+     "f.out_sum_30m_inc": 5000,
+     "f.tr_max_60m": null,
+     "counterparty.first_seen_days": null
+    }
+   },
+   "_note": "15m [22:05,22:20] includes 22:05: A-1701, A-1702, + current A-1703 = 3"
+  },
+  {
+   "event": {
+    "session_id": "SYN-15",
+    "seq": 7,
+    "type": "BENEFICIARY_ADD",
+    "ts": "2026-12-10T22:25:00+06:00",
+    "received_at": "2026-12-10T22:25:02+06:00",
+    "customer": {
+     "id": "C-1702",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "beneficiary": {
+     "account_id": "X-B",
+     "bank": "Eastern Bank",
+     "name": "Payee"
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-15",
+    "seq": 8,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:30:40+06:00",
+    "received_at": "2026-12-10T22:30:42+06:00",
+    "customer": {
+     "id": "C-1702",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1702",
+    "amount": 20000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-B",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-12-01"
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-BEN"
+    ],
+    "actions": [],
+    "balance_after": 455000,
+    "facts": {
+     "f.senders_15m": 1,
+     "f.cp_senders_30m": 1,
+     "f.payers_60m": 0,
+     "f.senders_to_cp_60m": 1,
+     "f.out_new_sum_90m": 25000,
+     "counterparty.mins_since_beneficiary_add": 5,
+     "f.out_sum_15m": 0,
+     "f.out_sum_30m": 25000,
+     "f.out_sum_60m": 25000,
+     "f.out_sum_90m": 25000,
+     "f.out_sum_30m_inc": 45000,
+     "f.tr_max_60m": 25000,
+     "counterparty.first_seen_days": 9
+    }
+   },
+   "_note": "5m40s -> 5; first seen 9 days ago; out_new_sum: seq4 (first_seen null) 25000"
+  },
+  {
+   "event": {
+    "session_id": "SYN-15",
+    "seq": 9,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "received_at": "2026-12-10T22:40:02+06:00",
+    "customer": {
+     "id": "C-1701",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1701",
+    "amount": 1000,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 459000,
+    "facts": {
+     "f.senders_15m": null,
+     "f.cp_senders_30m": null,
+     "f.payers_60m": null,
+     "f.senders_to_cp_60m": null,
+     "f.out_new_sum_90m": 40000,
+     "counterparty.mins_since_beneficiary_add": null,
+     "f.out_sum_15m": 0,
+     "f.out_sum_30m": 30000,
+     "f.out_sum_60m": 40000,
+     "f.out_sum_90m": 40000,
+     "f.out_sum_30m_inc": 31000,
+     "f.tr_max_60m": 30000,
+     "counterparty.first_seen_days": null
+    }
+   },
+   "_note": "no counterparty -> payee features null; account features computed"
+  },
+  {
+   "event": {
+    "session_id": "SYN-15",
+    "seq": 10,
+    "type": "TRANSFER",
+    "ts": "2026-12-11T00:05:00+06:00",
+    "received_at": "2026-12-11T00:05:02+06:00",
+    "customer": {
+     "id": "C-1701",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1701",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-M",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-12-10"
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 458000,
+    "facts": {
+     "f.senders_15m": 1,
+     "f.cp_senders_30m": 1,
+     "f.payers_60m": 0,
+     "f.senders_to_cp_60m": 1,
+     "f.out_new_sum_90m": 0,
+     "counterparty.mins_since_beneficiary_add": 125,
+     "f.out_sum_15m": 0,
+     "f.out_sum_30m": 0,
+     "f.out_sum_60m": 0,
+     "f.out_sum_90m": 1000,
+     "f.out_sum_30m_inc": 1000,
+     "f.tr_max_60m": null,
+     "counterparty.first_seen_days": 1
+    }
+   },
+   "_note": "next Dhaka day: first_seen_days 1; 90m [22:35,00:05] has the 22:40 cash-out 1000; benef 22:00 -> 125"
+  },
+  {
+   "event": {
+    "session_id": "SYN-15",
+    "seq": 11,
+    "type": "SESSION_END",
+    "ts": "2026-12-11T00:30:00+06:00",
+    "received_at": "2026-12-11T00:30:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

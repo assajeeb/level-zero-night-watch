@@ -1,0 +1,435 @@
+{
+ "_comment": "Evaluation order: priority ascending (negative allowed), ties by id code point ('R-A' < 'R-Z', 'R-10' < 'R-9'), JSON order irrelevant; stop on the first match; disabled rule's fact not in facts until it is enabled by RULES_UPDATE; declined events still count in feature history; 20-minute window boundary.",
+ "night": "SYN-11",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "SYN-11",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T21:50:00+06:00",
+    "received_at": "2026-12-10T21:50:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T21:50:00+06:00",
+     "night_end": "2026-12-11T05:00:00+06:00",
+     "hold_capacity_per_hour": 10,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1301",
+       "customer_id": "C-1301",
+       "balance": 500000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-9",
+        "priority": 20,
+        "enabled": true,
+        "text": "If the amount is 2000 Taka or more, hold it for the analysts as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-10",
+        "priority": 20,
+        "enabled": true,
+        "text": "If the amount is 3000 Taka or more, hold it for the analysts as card testing, and keep checking the rest."
+       },
+       {
+        "id": "R-OFF",
+        "priority": -1,
+        "enabled": false,
+        "text": "If the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one is 3 or more, decline it as an account takeover, and don't check any further rules."
+       },
+       {
+        "id": "R-Z",
+        "priority": 5,
+        "enabled": true,
+        "text": "If the amount is 50000 Taka or more, decline it as mule activity and don't check any further rules."
+       },
+       {
+        "id": "R-A",
+        "priority": 5,
+        "enabled": true,
+        "text": "If the amount is 40000 Taka or more, hold it for the analysts as a social engineering scam and don't check any further rules."
+       },
+       {
+        "id": "R-CNT",
+        "priority": 30,
+        "enabled": true,
+        "text": "If the number of earlier bill payments from the same account in the 20 minutes before this one is 1 or more, hold it for the analysts as mule activity, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "_compiled": "order: R-A, R-Z (p5), R-10, R-9 (p20), R-CNT (p30); R-OFF disabled (p-1, f.out_count_30m gte 3); R-CNT: f.bills_20m gte 1"
+  },
+  {
+   "event": {
+    "session_id": "SYN-11",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "received_at": "2026-12-10T22:05:02+06:00",
+    "customer": {
+     "id": "C-1301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1301",
+    "amount": 60000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-13",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-A"
+    ],
+    "actions": [],
+    "balance_after": 440000,
+    "facts": {
+     "f.bills_20m": 0
+    }
+   },
+   "_note": "R-A before R-Z (code point), R-A stops",
+   "forbid_facts": [
+    "f.out_count_30m"
+   ]
+  },
+  {
+   "event": {
+    "session_id": "SYN-11",
+    "seq": 3,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "received_at": "2026-12-10T22:10:02+06:00",
+    "customer": {
+     "id": "C-1301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1301",
+    "amount": 3500,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "CARD_TESTING",
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-10",
+     "R-9"
+    ],
+    "actions": [],
+    "balance_after": 436500,
+    "facts": {
+     "f.bills_20m": 0
+    }
+   },
+   "_note": "'R-10' < 'R-9'",
+   "forbid_facts": [
+    "f.out_count_30m"
+   ]
+  },
+  {
+   "event": {
+    "session_id": "SYN-11",
+    "seq": 4,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "received_at": "2026-12-10T22:20:02+06:00",
+    "customer": {
+     "id": "C-1301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1301",
+    "amount": 2500,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-9",
+     "R-CNT"
+    ],
+    "actions": [],
+    "balance_after": 434000,
+    "facts": {
+     "f.bills_20m": 1
+    }
+   },
+   "_note": "reasons de-duplicated",
+   "forbid_facts": [
+    "f.out_count_30m"
+   ]
+  },
+  {
+   "event": {
+    "session_id": "SYN-11",
+    "seq": 5,
+    "type": "RULES_UPDATE",
+    "ts": "2026-12-10T22:25:00+06:00",
+    "received_at": "2026-12-10T22:25:00+06:00",
+    "rules": {
+     "version": "R-2",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-9",
+       "priority": 20,
+       "enabled": true,
+       "text": "If the amount is 2000 Taka or more, hold it for the analysts as mule activity, and keep checking the rest."
+      },
+      {
+       "id": "R-10",
+       "priority": 20,
+       "enabled": true,
+       "text": "If the amount is 3000 Taka or more, hold it for the analysts as card testing, and keep checking the rest."
+      },
+      {
+       "id": "R-OFF",
+       "priority": -1,
+       "enabled": true,
+       "text": "If the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one is 3 or more, decline it as an account takeover, and don't check any further rules."
+      },
+      {
+       "id": "R-Z",
+       "priority": 5,
+       "enabled": true,
+       "text": "If the amount is 50000 Taka or more, decline it as mule activity and don't check any further rules."
+      },
+      {
+       "id": "R-A",
+       "priority": 5,
+       "enabled": true,
+       "text": "If the amount is 40000 Taka or more, hold it for the analysts as a social engineering scam and don't check any further rules."
+      },
+      {
+       "id": "R-CNT",
+       "priority": 30,
+       "enabled": true,
+       "text": "If the number of earlier bill payments from the same account in the 20 minutes before this one is 1 or more, hold it for the analysts as mule activity, and keep checking the rest."
+      }
+     ]
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "SYN-11",
+    "seq": 6,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "received_at": "2026-12-10T22:30:02+06:00",
+    "customer": {
+     "id": "C-1301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1301",
+    "amount": 100,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-OFF"
+    ],
+    "actions": [],
+    "balance_after": 434000,
+    "facts": {
+     "f.out_count_30m": 3,
+     "f.bills_20m": 2
+    }
+   },
+   "_note": "[22:00,22:30]: 22:05, 22:10, 22:20 -> 3 (history from before the update); bills [22:10,22:30] -> 2 incl boundary"
+  },
+  {
+   "event": {
+    "session_id": "SYN-11",
+    "seq": 7,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:36:00+06:00",
+    "received_at": "2026-12-10T22:36:02+06:00",
+    "customer": {
+     "id": "C-1301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1301",
+    "amount": 100,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-OFF"
+    ],
+    "actions": [],
+    "balance_after": 434000,
+    "facts": {
+     "f.out_count_30m": 3,
+     "f.bills_20m": 1
+    }
+   },
+   "_note": "[22:06,22:36]: 22:10, 22:20, declined 22:30 -> 3"
+  },
+  {
+   "event": {
+    "session_id": "SYN-11",
+    "seq": 8,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:51:00+06:00",
+    "received_at": "2026-12-10T22:51:02+06:00",
+    "customer": {
+     "id": "C-1301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1301",
+    "amount": 100,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 433900,
+    "facts": {
+     "f.out_count_30m": 2,
+     "f.bills_20m": 0
+    }
+   },
+   "_note": "[22:21,22:51]: 22:30, 22:36 -> 2"
+  },
+  {
+   "event": {
+    "session_id": "SYN-11",
+    "seq": 9,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}
