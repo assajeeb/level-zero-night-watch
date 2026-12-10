@@ -136,6 +136,9 @@ type CompiledRule struct {
 	Priority int64  `json:"priority"`
 	Enabled  bool   `json:"enabled"`
 	Compiled
+	// CompileError is set when the text could not be compiled; the rule is
+	// then skipped (Enabled=false).
+	CompileError string `json:"compile_error,omitempty"`
 }
 
 // RawRule / RawRuleset are what the grader sends (Rule Language §1.1).
@@ -165,6 +168,8 @@ type Ruleset struct {
 	// Facts lists every fact keyword read by an enabled rule, in first-read
 	// order (event.* and undefined names excluded).
 	Facts []string `json:"facts"`
+	// Failed lists the ids of rules whose text could not be compiled.
+	Failed []string `json:"failed,omitempty"`
 }
 
 // NormalizeJSON converts a value decoded with UseNumber into the normalised

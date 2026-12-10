@@ -3,6 +3,7 @@ package session
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"strings"
 	"sync"
 	"time"
@@ -174,7 +175,10 @@ func (s *Session) rulesLocked(p *Parsed, rawV any, st *step) Reply {
 	}
 	s.ruleset = rs
 	rec.Compiled, _ = json.Marshal(rs)
-	rec.CompileOK, rec.Live = true, true
+	rec.CompileOK, rec.Live = len(rs.Failed) == 0, true
+	if len(rs.Failed) > 0 {
+		log.Printf("session %s seq %d: ruleset %s live without uncompilable rules %v", s.id, p.Seq, rs.Version, rs.Failed)
+	}
 	st.b.Rulesets = append(st.b.Rulesets, rec)
 	return ack()
 }

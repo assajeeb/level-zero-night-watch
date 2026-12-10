@@ -117,3 +117,21 @@ func TestCondJSONRoundTrip(t *testing.T) {
 		t.Fatalf("value type %T", c.Kids[0].Value)
 	}
 }
+
+func TestUncompilableRuleIsSkippedNotFatal(t *testing.T) {
+	raw := RawRuleset{Version: "V", Default: Default{"APPROVE", "NONE"}, Rules: []RawRule{
+		{ID: "BAD", Priority: 1, Enabled: true, Text: "zzz qqq"},
+		{ID: "OK", Priority: 2, Enabled: true, Text: "If the amount is 100 or more, hold it as mule activity and keep checking the rest."},
+	}}
+	rs, err := CompileRuleset(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rs.Failed) != 1 || rs.Failed[0] != "BAD" {
+		t.Fatalf("failed=%v", rs.Failed)
+	}
+	res := Evaluate(rs, facts(map[string]any{"event.amount": int64(150)}))
+	if res.Decision != "HOLD" || len(res.Matched) != 1 || res.Matched[0] != "OK" {
+		t.Fatalf("%+v", res)
+	}
+}

@@ -294,20 +294,24 @@ func FactsRead(rules []CompiledRule) []string {
 	return out
 }
 
-// CompileRuleset compiles every rule text. Any enabled rule failing to compile
-// fails the whole ruleset (→ 422). A disabled rule that fails is kept as a
-// never-matching rule: it is skipped anyway.
+// CompileRuleset compiles every rule text. A rule whose text cannot be
+// compiled is skipped on its own (kept disabled, with its error for the audit
+// trail) and the rest of the ruleset goes live: the expected answer to every
+// SESSION_START / RULES_UPDATE is the ACK (Rule Language §1.8), so failing the
+// whole ruleset with a 422 would cost that event's checks and keep stale
+// rules in force for every later event.
 func CompileRuleset(raw RawRuleset) (*Ruleset, error) {
 	rs := &Ruleset{Version: raw.Version, Default: raw.Default}
 	for _, r := range raw.Rules {
-		c, err := CompileText(r.Text)
+		c, err := compileOne(r.Text)
+		cr := CompiledRule{ID: r.ID, Priority: r.Priority, Enabled: r.Enabled, Compiled: c}
 		if err != nil {
-			if r.Enabled {
-				return nil, fmt.Errorf("rule %s: %w", r.ID, err)
-			}
-			c = Compiled{When: Any(), Then: Then{Decision: Approve, Reason: "NONE"}}
+			cr.Enabled = false
+			cr.Compiled = Compiled{When: Any(), Then: Then{Decision: Approve, Reason: "NONE"}}
+			cr.CompileError = err.Error()
+			rs.Failed = append(rs.Failed, r.ID)
 		}
-		rs.Rules = append(rs.Rules, CompiledRule{ID: r.ID, Priority: r.Priority, Enabled: r.Enabled, Compiled: c})
+		rs.Rules = append(rs.Rules, cr)
 	}
 	sort.SliceStable(rs.Rules, func(i, j int) bool {
 		a, b := rs.Rules[i], rs.Rules[j]
@@ -321,4 +325,14 @@ func CompileRuleset(raw RawRuleset) (*Ruleset, error) {
 	}
 	rs.Facts = FactsRead(rs.Rules)
 	return rs, nil
+}
+
+// compileOne never lets a compiler panic escape.
+func compileOne(text string) (c Compiled, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			c, err = Compiled{}, fmt.Errorf("compiler panic: %v", r)
+		}
+	}()
+	return CompileText(text)
 }

@@ -49,7 +49,7 @@ in memory.
 | `counterparty.first_seen` | The key is required (absent gives MISSING_FIELD); null is allowed. |
 | FRAUD verdict on a transfer whose hold is already resolved, or that was not a hold | No money effect, but the payee becomes `confirmed_fraud` (§10.4 "whatever you decided"). A verdict on a seq never processed (future, given up or invalid) does nothing. |
 | Facts | Every built-in fact and `f.*` read by an enabled rule of the live ruleset, matched or not and even after a stop, with null when missing. Never `event.*`, and never undefined names. |
-| An enabled rule whose text cannot be compiled | 422 for the whole ruleset (§1.8). A disabled rule that cannot be compiled is ignored. |
+| A rule whose text cannot be compiled | Only that rule is skipped; the rest of the ruleset goes live and the answer is the ACK. §1.8 says the expected answer is always the ACK, so a 422 would fail that event and keep stale rules for every later event. A 422 is kept only for a ruleset whose JSON cannot be read at all. The failure is recorded in `rulesets.compiled_json` (`failed`, `compile_error`). |
 | Undefined facts or windows (risk score, failed logins in 50 minutes) | They compile to an `undefined:` fact that is always missing. They are never mapped to the nearest feature. |
 | "Including this one" not said for a feature pair | The variant that excludes the current event, e.g. `f.payers_60m` over `f.senders_to_cp_60m`. |
 
