@@ -1,0 +1,21 @@
+If all of these are true: the amount is less than 100 Taka, the customer is a student, and it is not the case that it was sent by RTGS, then hold it for the analysts as mule activity and keep checking the rest.
+If it is not the case that all of these are true: the amount is less than 100 Taka, the customer is a student, and it was sent by RTGS, then hold it for the analysts as mule activity and keep checking the rest.
+If it is not the case that all of these are true: the amount is less than 100 Taka, the customer is a student, and it is not the case that it was sent by RTGS, then hold it for the analysts as mule activity and keep checking the rest.
+If it is not the case that any one of these is true: the amount is less than 100 Taka, the customer is a student, or it is not the case that it was sent by RTGS, then hold it for the analysts as mule activity and keep checking the rest.
+If any one of these is true: the amount is less than 100 Taka, the customer is a student, or it is not the case that both it was sent by RTGS and the amount is less than 100 Taka, then hold it for the analysts as mule activity and keep checking the rest.
+If it is not the case that either the amount is less than 100 Taka or the customer is a student, and it is not the case that it was sent by RTGS, then hold it for the analysts as mule activity and keep checking the rest.
+If both it is not the case that either the amount is less than 100 Taka or the customer is a student and it is not the case that it was sent by RTGS, then hold it for the analysts as mule activity and keep checking the rest.
+If either the amount is less than 100 Taka or both the customer is a student and it was sent by RTGS, then hold it for the analysts as mule activity and keep checking the rest.
+If both the amount is less than 100 Taka and either the customer is a student or it was sent by RTGS, then hold it for the analysts as mule activity and keep checking the rest.
+If either both the amount is less than 100 Taka and the customer is a student or both the customer is a student and it was sent by RTGS, then hold it for the analysts as mule activity and keep checking the rest.
+If both either the amount is less than 100 Taka or the customer is a student and either the customer is a student or it was sent by RTGS, then hold it for the analysts as mule activity and keep checking the rest.
+If the amount is less than 100 Taka, the customer is a student and it was sent by RTGS, then hold it for the analysts as mule activity and keep checking the rest.
+If the amount is less than 100 Taka or the customer is a student or it was sent by RTGS, then hold it for the analysts as mule activity and keep checking the rest.
+If the amount is less than 100 Taka and the customer is a student, hold it for the analysts as mule activity and keep checking the rest.
+If the amount is less than 100 Taka or the customer is a student, hold it for the analysts as mule activity and keep checking the rest.
+If it is an MFS cash-out or a transfer, hold it for the analysts as mule activity and keep checking the rest.
+If it is either an MFS cash-out or a transfer, hold it for the analysts as mule activity and keep checking the rest.
+If it is not the case that it is a transfer, hold it for the analysts as mule activity and keep checking the rest.
+If it is not the case that the amount is less than 100 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If it is not the case that the amount is less than 100 Taka and the customer is a student, hold it for the analysts as mule activity and keep checking the rest.
+If it is not the case that both the amount is less than 100 Taka and the customer is a student, and it was sent by RTGS, hold it for the analysts as mule activity and keep checking the rest.

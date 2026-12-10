@@ -1,0 +1,48 @@
+If the number of different agents among the MFS cash-outs from the same account in the 90 minutes before this event, including this one if it qualifies, is 3 or more, hold it for the analysts as mule activity and keep checking the rest.
+If this account has cashed out through 3 or more different MFS agents in the 90 minutes before this one (this one included), hold it for the analysts as mule activity and keep checking the rest.
+If the account has paid more than 4 bills in the 20 minutes before this one, hold it for the analysts as mule activity and keep checking the rest.
+If this card was used for 6 or more card payments in the 30 minutes before this one, decline it as card testing and keep checking the rest.
+If the same card has already made at least 3 card payments in the 5 minutes before this one, decline it as card testing and keep checking the rest.
+If the card has made 4 or more earlier card payments in the 10 minutes before this one, decline it as card testing and keep checking the rest.
+If there were 5 or more card payments on the same card in the 15 minutes before this one, decline it as card testing and keep checking the rest.
+If the biggest card payment on this card in the 120 minutes before this one, this one included, is less than 200 Taka, decline it as card testing and keep checking the rest.
+If the biggest earlier card payment on this card in the 30 minutes before this one is less than 200 Taka, decline it as card testing and keep checking the rest.
+If the customer has made 3 or more MFS cash-outs in the 60 minutes before this one, hold it for the analysts as mule activity and keep checking the rest.
+If the largest MFS cash-out from this account in the 45 minutes before this one is 20000 Taka or more, hold it for the analysts as mule activity and keep checking the rest.
+If this account has made 2 or more MFS cash-outs in the 10 minutes before this one, hold it for the analysts as mule activity and keep checking the rest.
+If 3 or more different accounts have sent transfers to this payee account in the 30 minutes before this one, counting this transfer, hold it for the analysts as mule activity and keep checking the rest.
+If the payee account has received transfers from at least 4 different accounts in the 60 minutes before this one, not counting this one, hold it for the analysts as mule activity and keep checking the rest.
+If the payee account has received transfers from at least 4 different accounts in the 60 minutes before this one, this one included, hold it for the analysts as mule activity and keep checking the rest.
+If the payee account has received transfers from at least 4 different accounts in the 15 minutes before this one, this one included, hold it for the analysts as mule activity and keep checking the rest.
+If the sum of the amounts of the customer's earlier transfers and logins in the 60 minutes before this event is 100000 Taka or more, hold it for the analysts as an account takeover and keep checking the rest.
+If the same device has made 2 or more transfers or MFS cash-outs of at least 10000 Taka in the 60 minutes before this one, hold it for the analysts as mule activity and keep checking the rest.
+If there were 3 or more failed logins from this device in the 30 minutes before this event, hold it for the analysts as an account takeover and keep checking the rest.
+If 2 or more different customers have logged in or sent transfers from this device in the 60 minutes before this event, hold it for the analysts as mule activity and keep checking the rest.
+If the customer has logged in from 3 or more different devices in the 60 minutes before this event, hold it for the analysts as an account takeover and keep checking the rest.
+If the customer has had 2 or more failed logins in the 25 minutes before this event, hold it for the analysts as an account takeover and keep checking the rest.
+If the customer has had 2 or more failed logins in the 60 minutes before this event, hold it for the analysts as an account takeover and keep checking the rest.
+If the memo on the account's most recent earlier transfer contains any of these, ignoring case: "loan", hold it for the analysts as a social engineering scam and keep checking the rest.
+If the memo on the account's most recent earlier transfer or MFS cash-out is missing or null, approve it with no fraud reason and keep checking the rest.
+If the method of the customer's most recent password reset is one of "CALL_CENTER", hold it for the analysts as an account takeover and keep checking the rest.
+If the customer's last device change was 20 minutes ago or less, hold it for the analysts as an account takeover and keep checking the rest.
+If the customer's last failed login was less than 10 minutes ago, hold it for the analysts as an account takeover and keep checking the rest.
+If the customer's last successful login was more than 240 minutes ago, hold it for the analysts as an account takeover and keep checking the rest.
+If the account's last outgoing payment (a transfer, MFS cash-out, card payment or bill payment) was 1 minute ago or less, hold it for the analysts as mule activity and keep checking the rest.
+If the customer's last password reset was 15 minutes ago or less, hold it for the analysts as an account takeover and keep checking the rest.
+If the new device from the customer's most recent device change is none of these: "D-1", "D-2", hold it for the analysts as an account takeover and keep checking the rest.
+If the account has made 8 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 60 minutes before this one, hold it for the analysts as mule activity and keep checking the rest.
+If the account has made 8 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 25 minutes before this one, hold it for the analysts as mule activity and keep checking the rest.
+If the account has sent 90000 Taka or more in transfers to payees with no first-paid date in the 90 minutes before this one, hold it for the analysts as a social engineering scam and keep checking the rest.
+If the sum of the account's outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 30 minutes before this one, with this one added, is more than 75000 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If the account has paid out 75000 Taka or more in outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 15 minutes before this one, hold it for the analysts as mule activity and keep checking the rest.
+If the sum of the account's outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 60 minutes before this one is more than 75000 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If this card has made 3 or more card payments of at most 100 Taka in the 10 minutes before this one, decline it as card testing and keep checking the rest.
+If the account's largest earlier transfer in the 60 minutes before this one is more than 40000 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If the money the customer could still spend just before this event is less than 500 Taka, approve it with no fraud reason and keep checking the rest.
+If the event happened at an hour of 2 or less on the Dhaka clock, hold it for the analysts as an account takeover and keep checking the rest.
+If the event was not made in the customer's home city, hold it for the analysts as an account takeover and keep checking the rest.
+If the amount is 300 or more percent of the customer's average monthly outgoing amount, hold it for the analysts as an account takeover and keep checking the rest.
+If the customer first paid this payee 7 or more days ago, approve it with no fraud reason and don't check any further rules.
+If the customer added this payee as a beneficiary less than 5 minutes ago, hold it for the analysts as a social engineering scam and keep checking the rest.
+If the customer has never added this payee as a beneficiary, hold it for the analysts as a social engineering scam and keep checking the rest.
+If the minutes since this customer last added this payee as a beneficiary is missing or null, hold it for the analysts as a social engineering scam and keep checking the rest.

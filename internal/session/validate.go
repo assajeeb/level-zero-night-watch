@@ -104,7 +104,7 @@ var (
 	railsSet  = set("NPSB", "BEFTN", "RTGS", "INTERNAL")
 	entryMode = set("ONLINE", "POS")
 	verdicts  = set("FRAUD", "LEGIT")
-	tsRe      = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$`)
+	tsRe      = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+06:00$`) // §7.2: always +06:00, whole seconds
 	dateRe    = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
 )
 

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"time"
@@ -111,22 +112,7 @@ func (s *Session) processLocked(p *Parsed) Reply {
 	st := &step{b: store.Batch{SessionID: s.id}, ts: p.TS, sq: p.Seq}
 	ev := &features.Event{Seq: p.Seq, Type: p.Type, TS: p.TS.Unix(), Raw: p.Raw}
 
-	var reply Reply
-	switch {
-	case p.Type == TSessionStart:
-		reply = s.startLocked(p, st)
-	case p.Type == TRulesUpdate:
-		reply = s.rulesLocked(p, p.Raw["rules"], st)
-	case p.Type == TAnalystVerdict:
-		s.verdictLocked(p, st)
-		reply = ack()
-	case IsMoneyIn(p.Type):
-		reply = s.moneyInLocked(p, st)
-	case IsMoneyOut(p.Type):
-		reply = s.moneyOutLocked(p, ev, st)
-	default:
-		reply = ack()
-	}
+	reply := s.dispatchLocked(p, ev, st)
 
 	s.history = append(s.history, ev)
 	s.bySeq[p.Seq] = ev
@@ -331,4 +317,30 @@ func fmtVal(v any) string {
 	}
 	b, _ := json.Marshal(v)
 	return string(b)
+}
+
+// dispatchLocked runs the event's type-specific step. A panic (a bug) must
+// never kill the process or wedge the night: it is logged and answered with
+// 500 for this event only, and the night moves on.
+func (s *Session) dispatchLocked(p *Parsed, ev *features.Event, st *step) (reply Reply) {
+	defer func() {
+		if r := recover(); r != nil {
+			log.Printf("PANIC session %s seq %d (%s): %v\n%s", s.id, p.Seq, p.Type, r, debug.Stack())
+			reply = errReply(500, "INTERNAL")
+		}
+	}()
+	switch {
+	case p.Type == TSessionStart:
+		return s.startLocked(p, st)
+	case p.Type == TRulesUpdate:
+		return s.rulesLocked(p, p.Raw["rules"], st)
+	case p.Type == TAnalystVerdict:
+		s.verdictLocked(p, st)
+		return ack()
+	case IsMoneyIn(p.Type):
+		return s.moneyInLocked(p, st)
+	case IsMoneyOut(p.Type):
+		return s.moneyOutLocked(p, ev, st)
+	}
+	return ack()
 }

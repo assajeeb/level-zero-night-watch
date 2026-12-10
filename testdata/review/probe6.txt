@@ -1,0 +1,36 @@
+If all of these are true: it is a transfer; either the amount is 50000 Taka or more or both the customer is an elderly customer and it is not the case that either the place of the event is exactly the customer's home place or all of these are true: the hour of the day in Dhaka is 6 or more, the hour of the day in Dhaka is less than 22; and the transfer is to a payee the customer has never paid before, then hold it for the analysts as mule activity and keep checking the rest.
+If it is not the case that all of these are true: the amount is less than 100 Taka, the customer's segment is one of "STUDENT", "GENERAL", and it is not the case that the memo contains any of these, ignoring case: "fee", "ফি", then hold it for the analysts as mule activity and keep checking the rest.
+If it is a bill payment and the biller category is "ELECTRICITY", hold it for the analysts as mule activity and keep checking the rest.
+If the event type is none of these: a card payment, a bill payment, then hold it for the analysts as mule activity and keep checking the rest.
+If it is an MFS cash-out or a transfer, hold it for the analysts as mule activity and keep checking the rest.
+If the event is not a transfer, hold it for the analysts as mule activity and keep checking the rest.
+If the event type is something other than a transfer, hold it for the analysts as mule activity and keep checking the rest.
+If the login succeeded equals the string "true", hold it for the analysts as mule activity and keep checking the rest.
+If the amount is equal to the number 7000, hold it for the analysts as mule activity and keep checking the rest.
+If the hour of the day in Dhaka is equal to the string "23", hold it for the analysts as mule activity and keep checking the rest.
+If whether the payee is new is true, hold it for the analysts as mule activity and keep checking the rest.
+If whether the place of the event is exactly the customer's home place is something other than true, hold it for the analysts as mule activity and keep checking the rest.
+If the memo is something other than null, hold it for the analysts as mule activity and keep checking the rest.
+If the customer's age band is one of "18-25", "26-35", hold it for the analysts as mule activity and keep checking the rest.
+If the customer is aged 36 to 45, hold it for the analysts as mule activity and keep checking the rest.
+If the customer is aged 26 to 35 or aged 60 or more, hold it for the analysts as mule activity and keep checking the rest.
+If the customer is none of these: a student, a business customer, hold it for the analysts as mule activity and keep checking the rest.
+If the customer is not a student, hold it for the analysts as mule activity and keep checking the rest.
+If the rail is none of these: RTGS, INTERNAL, hold it for the analysts as mule activity and keep checking the rest.
+If the transfer went over NPSB or BEFTN, hold it for the analysts as mule activity and keep checking the rest.
+If the card was used online, hold it for the analysts as mule activity and keep checking the rest.
+If the entry mode is something other than online, hold it for the analysts as mule activity and keep checking the rest.
+If the memo contains any of these, ignoring case: "", hold it for the analysts as mule activity and keep checking the rest.
+If the memo contains any of an empty list of values, which is never true, hold it for the analysts as mule activity and keep checking the rest.
+If the merchant's category is one of "GROCERY", hold it for the analysts as mule activity and keep checking the rest.
+If the merchant category is "GAMBLING" and the merchant country is something other than "BD", hold it for the analysts as mule activity and keep checking the rest.
+If the payee's name contains any of these, ignoring case: "traders", "এন্টারপ্রাইজ", hold it for the analysts as mule activity and keep checking the rest.
+If the customer's average monthly outgoing amount is 0, hold it for the analysts as mule activity and keep checking the rest.
+If the amount is at least 50000 Taka and no more than 99999 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If the amount is more than 1000 Taka, less than 5000 Taka, and not equal to 2500 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If the place of the event is one of "Dhaka", "Chattogram" and the customer's usual place is none of "Dhaka", "Chattogram", hold it for the analysts as mule activity and keep checking the rest.
+If the customer's SIM was swapped less than 1440 minutes ago and the customer's password was reset more than 5 minutes ago, hold it for the analysts as mule activity and keep checking the rest.
+If the customer's SIM swap is missing or null, hold it for the analysts as mule activity and keep checking the rest.
+If the minutes since the customer's latest SIM swap is missing or null, hold it for the analysts as mule activity and keep checking the rest.
+If the customer's credit score is less than 300 or the amount is 100 Taka or more, hold it for the analysts as mule activity and keep checking the rest.
+If either the customer's credit score is less than 300 or it is not the case that the number of chargebacks on the card in the 30 minutes before this one is 1 or more, hold it for the analysts as mule activity and keep checking the rest.

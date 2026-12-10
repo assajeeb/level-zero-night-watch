@@ -1,0 +1,40 @@
+If the customer was last active 365 days ago or more, hold it for the analysts as a dormant reactivation and keep checking the rest.
+If the days since the customer was last active before tonight is 365 or more, hold it for the analysts as a dormant reactivation and keep checking the rest.
+If the amount is at least 80 percent of the customer's average monthly outgoing amount, hold it for the analysts as a dormant reactivation and keep checking the rest.
+If the amount as a percentage of the customer's average monthly outgoing amount is at least 80, hold it for the analysts as a dormant reactivation and keep checking the rest.
+If the account balance just before this event is less than 100000 Taka, hold it for the analysts as a dormant reactivation and keep checking the rest.
+If what the customer could still spend from the account just before this event is less than 100000 Taka, hold it for the analysts as a dormant reactivation and keep checking the rest.
+Decline it as a dormant reactivation and freeze the account when all of these hold: the days since the customer was last active before tonight is 365 or more, the amount is 50000 Taka or more, and the account balance just before this event is less than 100000 Taka. Don't check any further rules after that.
+Decline it as a dormant reactivation and freeze the account when all of these hold: the days since the customer was last active before tonight is 365 or more, the amount is 50000 Taka or more, and the account balance just before this event is less than 100000 Taka. Don't check any further rules.
+Decline it as a dormant reactivation and freeze the account when all of these hold: the days since the customer was last active before tonight is 365 or more, the amount is 50000 Taka or more, and the account balance just before this event is less than 100000 Taka. After that, don't check any further rules.
+If the customer's account was opened less than 30 days ago, hold it for the analysts as mule activity and keep checking the rest.
+If the days since the customer's account was opened is less than 30, hold it for the analysts as mule activity and keep checking the rest.
+If the transfer was sent internally, hold it for the analysts as mule activity and keep checking the rest.
+If the transfer rail is internal, hold it for the analysts as mule activity and keep checking the rest.
+If it is an internal transfer, hold it for the analysts as mule activity and keep checking the rest.
+If it was sent by NPSB, hold it for the analysts as mule activity and keep checking the rest.
+If the source country of the remittance is one of "AE", "SA", approve it with no fraud reason and keep checking the rest.
+Three things: the customer's SIM was swapped 30 minutes ago or less, the customer's password was reset 30 minutes ago or less, and the customer changed device 30 minutes ago or less. When all three hold, decline it as an account takeover, freeze the account and don't check any further rules.
+When three things come together: the customer's SIM was swapped 30 minutes ago or less, both the customer's password was reset 30 minutes ago or less and the customer changed device 30 minutes ago or less, and either the amount is 10000 Taka or more or it is not the case that the place of the event is exactly the customer's home place, decline it as an account takeover, freeze the account and don't check any further rules.
+If the customer changed device 30 minutes ago or less, hold it for the analysts as an account takeover and keep checking the rest.
+If the customer's password was reset 30 minutes ago or less, hold it for the analysts as an account takeover and keep checking the rest.
+If the new device of the customer's latest device change is "D-ff02", hold it for the analysts as an account takeover and keep checking the rest.
+If the device the customer most recently changed to is "D-ff02", hold it for the analysts as an account takeover and keep checking the rest.
+If the method of the customer's latest password reset is "CALL_CENTER", hold it for the analysts as an account takeover and keep checking the rest.
+If the customer's latest password reset was done by "CALL_CENTER", hold it for the analysts as an account takeover and keep checking the rest.
+If the way the password was last reset is one of "CALL_CENTER", "EMAIL_LINK", hold it for the analysts as an account takeover and keep checking the rest.
+If the analysts have confirmed this payee as a fraudster, decline it as mule activity, freeze the account and don't check any further rules.
+If whether the bank's analysts have confirmed this payee as a fraudster is true, decline it as mule activity and don't check any further rules.
+If it is not the case that both the amount is less than 5000 Taka and the customer is a business customer, hold it for the analysts as mule activity and keep checking the rest.
+If either both the amount is 50000 Taka or more and it was sent by RTGS, or both the amount is 20000 Taka or more and the transfer is to a payee the customer has never paid before, hold it for the analysts as mule activity and keep checking the rest.
+If the memo is missing or null and the amount is 70000 Taka or more, hold it for the analysts as a social engineering scam and keep checking the rest.
+If the payee was first paid by this customer 3 days ago or less, hold it for the analysts as mule activity and keep checking the rest.
+If the hour of the day in Dhaka is one of 0, 1, 2, 3, hold it for the analysts as an account takeover and keep checking the rest.
+If the customer's segment is something other than the number 5, approve it with no fraud reason and keep checking the rest.
+If the amount is none of these: 100, 200, and the entry mode is something other than POS, approve it with no fraud reason and keep checking the rest.
+If the verdict is fraud, approve it with no fraud reason and keep checking the rest.
+If the transfer is to a payee the customer has paid before, approve it with no fraud reason and keep checking the rest.
+If whether the transfer is to a payee the customer has never paid before is false, approve it with no fraud reason and keep checking the rest.
+If the number of logins by the same customer in the 30 minutes before this event is 5 or more, hold it for the analysts as an account takeover and keep checking the rest.
+If the total amount of MFS cash-outs from the same account in the 60 minutes before this one is 50000 Taka or more, hold it for the analysts as mule activity and keep checking the rest.
+If the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 15 minutes before this one is 3 or more, decline it as mule activity. Don't check any further rules.

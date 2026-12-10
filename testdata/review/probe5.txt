@@ -1,0 +1,50 @@
+If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one, with this one added, is more than 5 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one, plus this one, is more than 5 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one, together with this one, is more than 5 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one and this one itself is more than 5 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one (the current event also counts) is more than 5 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one, the current payment also counting, is more than 5 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one, this payment as well, is more than 5 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one, including the current one, is more than 5 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one, including this payment, is more than 5 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one, current event included, is more than 5 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one, inclusive of this one, is more than 5 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one, and counting this payment as well, is more than 5 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one, excluding this one, is more than 5 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one, without this one, is more than 5 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one, the current event not counting, is more than 5 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one (this one does not count) is more than 5 Taka, hold it for the analysts as mule activity and keep checking the rest.
+If the number of different accounts that sent transfers to the same payee account in the 60 minutes before this one, with this transfer added, is 3 or more, hold it for the analysts as mule activity and keep checking the rest.
+If the number of different accounts that sent transfers to the same payee account in the 60 minutes before this one (the current transfer also counts) is 3 or more, hold it for the analysts as mule activity and keep checking the rest.
+If the number of different accounts that sent transfers to the same payee account in the 60 minutes before this one is 3 or more, hold it for the analysts as mule activity and keep checking the rest.
+If the number of different accounts that sent transfers to the same payee account in the 60 minutes before this one (the current transfer does not count) is 3 or more, hold it for the analysts as mule activity and keep checking the rest.
+If the largest amount among the card payments with the same card in the 120 minutes before this one is 500 Taka or more, hold it for the analysts as mule activity and keep checking the rest.
+If the largest amount among the card payments with the same card in the 30 minutes before this one, counting this one too, is 500 Taka or more, hold it for the analysts as mule activity and keep checking the rest.
+If the number of different agents among the MFS cash-outs from the same account in the 90 minutes before this event is 3 or more, hold it for the analysts as mule activity and keep checking the rest.
+If the number of different agents among the MFS cash-outs from the same account in the 90 minutes before this event, not counting this one, is 3 or more, hold it for the analysts as mule activity and keep checking the rest.
+When the amount is 100 Taka or more, hold it for the analysts as mule activity. Keep checking the rest.
+When the amount is 100 Taka or more, hold it for the analysts as mule activity; keep checking the rest.
+Whenever the amount is 100 Taka or more, hold it for the analysts as mule activity and keep checking the rest.
+If the amount is 100 Taka or more, we hold it for the analysts as mule activity and keep checking the rest.
+If the amount is 100 Taka or more, it should be held for the analysts as mule activity, and keep checking the rest.
+Hold it as mule activity for the analysts when the amount is 100 Taka or more, and keep checking the rest.
+Hold it for the analysts as mule activity, and keep checking the rest, if the amount is 100 Taka or more.
+Hold it for the analysts as mule activity whenever the amount is 100 Taka or more. After that, keep checking the rest.
+If the amount is 100 Taka or more, hold it for the analysts as mule activity. Then keep checking the rest.
+If the amount is 100 Taka or more, hold it for the analysts as mule activity, but keep checking the rest.
+If the amount is 100 Taka or more, hold it as mule activity and keep checking the rest.
+If the amount is 100 Taka or more: hold it for the analysts as mule activity and keep checking the rest.
+the amount is 100 Taka or more? Then hold it for the analysts as mule activity and keep checking the rest.
+In case the amount is 100 Taka or more, decline it as mule activity and freeze the account, and don't check any further rules.
+Decline it as mule activity, freeze the account and don't check any further rules as soon as the amount is 100 Taka or more.
+Provided that the amount is 100 Taka or more, decline it as mule activity and don't check any further rules.
+If the amount is 100 Taka or more, decline it as mule activity and don't check any further rules after this one.
+If the amount is 100 Taka or more, decline it as mule activity. Do not forget to freeze the account, and don't check any further rules.
+Keep checking the rest, but hold it for the analysts as mule activity, if the amount is 100 Taka or more.
+Don't check any further rules once the amount is 100 Taka or more; decline it as mule activity and freeze the account.
+For any event where the amount is 100 Taka or more, approve it with no fraud reason and keep checking the rest.
+Approve it with no fraud reason and keep checking the rest if both of these hold: the amount is 100 Taka or more; the customer is a student.
+If these two things are both true: the amount is 100 Taka or more, and the customer is a student, then decline it as card testing and keep checking the rest.
+If any of the following holds: the amount is 100 Taka or more; the customer is a student; the customer is aged 26 to 35, then decline it as card testing and keep checking the rest.
+If at least one of these is true: the amount is 100 Taka or more, the customer is a student, then decline it as card testing and keep checking the rest.
+Decline it as card testing when one of two things is true: the amount is 100 Taka or more, or the customer is a student. Keep checking the rest.

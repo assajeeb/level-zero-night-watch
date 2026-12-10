@@ -1,0 +1,10 @@
+If either the amount is less than 100 Taka or all of these are true: the customer is a student, it was sent by RTGS, and the hour of the day in Dhaka is less than 6, then hold it for the analysts as mule activity and keep checking the rest.
+If both the amount is less than 100 Taka and any one of these is true: the customer is a student, it was sent by RTGS, or the hour of the day in Dhaka is less than 6, then hold it for the analysts as mule activity and keep checking the rest.
+If it is not the case that all of these are true: the amount is less than 100 Taka, the customer is a student and it was sent by RTGS, then hold it for the analysts as mule activity and keep checking the rest.
+If it is not the case that all of these are true: the amount is less than 100 Taka; the customer is a student; and it was sent by RTGS, then hold it for the analysts as mule activity and keep checking the rest.
+If it is not the case that any one of these is true: the amount is less than 100 Taka, the customer is a student, or it was sent by RTGS, then hold it for the analysts as mule activity and keep checking the rest.
+Hold it for the analysts as mule activity when it is not the case that all of these are true: the amount is less than 100 Taka, the customer is a student, and it was sent by RTGS. Keep checking the rest.
+If all of these are true: the amount is less than 100 Taka, it is not the case that any one of these is true: the customer is a student, it was sent by RTGS, or the hour of the day in Dhaka is less than 6, then hold it for the analysts as mule activity and keep checking the rest.
+If it is not the case that three things come together: the amount is less than 100 Taka, the customer is a student, and it was sent by RTGS, then hold it for the analysts as mule activity and keep checking the rest.
+If it is not the case that both the amount is less than 100 Taka and the customer is a student, then hold it for the analysts as mule activity and keep checking the rest.
+If it is not the case that either the amount is less than 100 Taka or the customer is a student, then hold it for the analysts as mule activity and keep checking the rest.
