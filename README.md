@@ -35,6 +35,24 @@ in memory.
 
 > Run **exactly one instance**. Session state lives in process memory.
 
+## Spec ambiguities and how we resolved them
+
+| Question | Our answer |
+|---|---|
+| Several rules match with different decisions (the spec is silent) | The strictest decision wins (DECLINE > HOLD > APPROVE). `reason_codes` lists the matched rules' reasons in evaluation order, de-duplicated, with NONE dropped unless it is the only one. No match gives the default decision and reason. |
+| When does the gap timer start? | When an event arrives behind a missing seq. Once the oldest waiting request has waited `gap_timeout_ms`, every missing seq below the lowest buffered one is given up and the buffer drains in order. |
+| Duplicate of an event that is still buffered | It waits for the same answer. A different payload gives 409 PAYLOAD_MISMATCH. |
+| Order of checks | JSON parse, then envelope, type and fields (400), then session (UNKNOWN_SESSION), accounts (UNKNOWN_ACCOUNT), duplicate or stale (409), then the buffer. A 400 never takes its seq's turn. |
+| Payload identity | Canonical JSON of the listed fields, minus `received_at`. Unlisted fields are ignored everywhere (§7.2). |
+| Numbers | Integers only: `1.0`, `1e3` or a string amount give INVALID_FIELD. Values are int64, and `txn.amount_pct_of_monthly_avg` uses big-int arithmetic. |
+| Timestamps | `YYYY-MM-DDTHH:MM:SS` plus `Z` or a `±HH:MM` offset; anything else gives INVALID_FIELD. All clock facts use fixed UTC+06:00. |
+| `counterparty.first_seen` | The key is required (absent gives MISSING_FIELD); null is allowed. |
+| FRAUD verdict on a transfer whose hold is already resolved, or that was not a hold | No money effect, but the payee becomes `confirmed_fraud` (§10.4 "whatever you decided"). A verdict on a seq never processed (future, given up or invalid) does nothing. |
+| Facts | Every built-in fact and `f.*` read by an enabled rule of the live ruleset, matched or not and even after a stop, with null when missing. Never `event.*`, and never undefined names. |
+| An enabled rule whose text cannot be compiled | 422 for the whole ruleset (§1.8). A disabled rule that cannot be compiled is ignored. |
+| Undefined facts or windows (risk score, failed logins in 50 minutes) | They compile to an `undefined:` fact that is always missing. They are never mapped to the nearest feature. |
+| "Including this one" not said for a feature pair | The variant that excludes the current event, e.g. `f.payers_60m` over `f.senders_to_cp_60m`. |
+
 ## Run locally
 
 ```sh
