@@ -200,7 +200,8 @@ go run -tags inproc ./cmd/replay -inproc testdata/nights/*.json
 
 🎙 **SAY:**
 > "Where the spec was silent, we made one clear choice and wrote it down. For
-> example, when several rules match, the strictest decision wins. It's all in the
+> example, when several rules match, the strictest decision wins and only the winning
+> rules' reasons are reported, which the organisers later confirmed. It's all in the
 > README.
 >
 > Exact rules. Correct money. Messy delivery handled. That's Night Watch, from team

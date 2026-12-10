@@ -2,6 +2,10 @@
 
 ## [0.4.0] - 2026-12-10 (final, before submission)
 
+### Changed (organiser clarification, 10 Dec)
+- `reason_codes` now holds only the reasons of matched rules whose decision is the
+  winning (strictest) decision. `matched_rules` still lists every matched rule.
+
 ### Security (from the security audit)
 - A far-ahead `seq` no longer walks every missing integer: gaps over 4096 jump to the
   next buffered seq (one give-up row). Before, one ~500-byte request could exhaust memory.

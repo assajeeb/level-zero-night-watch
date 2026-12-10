@@ -128,7 +128,7 @@ Full table: README → "Spec ambiguities and how we resolved them". Please sanit
 
 | Situation | Our choice |
 |---|---|
-| Several rules match | The strictest decision wins (DECLINE > HOLD > APPROVE); reasons follow evaluation order, de-duplicated, with NONE dropped unless it is alone |
+| Several rules match | **Confirmed by the organisers:** the strictest decision wins (DECLINE > HOLD > APPROVE); `reason_codes` only from matched rules with the winning decision, in evaluation order, de-duplicated |
 | No rule matches | The ruleset's default decision and reason |
 | A rule our parser cannot understand | The AI fallback tries it, with strict checks; if that also fails, only that rule is skipped and the ruleset still gets an ACK (a 422 only for unreadable JSON) |
 | Hold capacity | Counted per Dhaka clock hour; a later verdict does not give the slot back |

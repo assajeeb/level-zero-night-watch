@@ -41,11 +41,11 @@ in memory.
 
 | Question | Our answer |
 |---|---|
-| Several rules match with different decisions (the spec is silent) | The strictest decision wins (DECLINE > HOLD > APPROVE). `reason_codes` lists the matched rules' reasons in evaluation order, de-duplicated, with NONE dropped unless it is the only one. No match gives the default decision and reason. |
+| Several rules match with different decisions | **Organiser clarification (10 Dec):** the strictest decision wins (DECLINE > HOLD > APPROVE), and `reason_codes` holds only the reasons of matched rules whose decision is the winning decision, in evaluation order, de-duplicated (NONE only when it is the sole reason). `matched_rules` lists every matched rule. No match gives the default decision and reason. |
 | When does the gap timer start? | When an event arrives behind a missing seq. Once the oldest waiting request has waited `gap_timeout_ms`, every missing seq below the lowest buffered one is given up and the buffer drains in order. |
 | Duplicate of an event that is still buffered | It waits for the same answer. A different payload gives 409 PAYLOAD_MISMATCH. |
 | Order of checks | JSON parse, then envelope, type and fields (400), then session (UNKNOWN_SESSION), accounts (UNKNOWN_ACCOUNT), duplicate or stale (409), then the buffer. A 400 never takes its seq's turn. |
-| Payload identity | Canonical JSON of the listed fields, minus `received_at`. Unlisted fields are ignored everywhere (§7.2). |
+| Payload identity | **Organiser clarification:** a duplicate has the same session_id, seq and payload; only `received_at` may differ. We hash the canonical JSON of the listed fields, minus `received_at`. Unlisted fields are ignored everywhere (§7.2). |
 | Numbers | Integers only: `1.0`, `1e3` or a string amount give INVALID_FIELD. Values are int64, and `txn.amount_pct_of_monthly_avg` uses big-int arithmetic. |
 | Timestamps | Exactly `YYYY-MM-DDTHH:MM:SS+06:00` (§7.2: always sent with +06:00); anything else gives INVALID_FIELD. All clock facts use fixed UTC+06:00. |
 | `counterparty.first_seen` | The key is required (absent gives MISSING_FIELD); null is allowed. |

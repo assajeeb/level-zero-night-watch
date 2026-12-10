@@ -202,7 +202,6 @@
    "body": {
     "decision": "DECLINE",
     "reason_codes": [
-     "SOCIAL_ENGINEERING_SCAM",
      "MULE_ACTIVITY"
     ],
     "matched_rules": [
@@ -241,7 +240,6 @@
    "body": {
     "decision": "DECLINE",
     "reason_codes": [
-     "SOCIAL_ENGINEERING_SCAM",
      "MULE_ACTIVITY",
      "ACCOUNT_TAKEOVER"
     ],

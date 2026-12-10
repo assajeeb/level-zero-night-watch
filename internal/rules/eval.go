@@ -36,7 +36,7 @@ func Evaluate(rs *Ruleset, get Lookup) Result {
 		return res
 	}
 	var decision string
-	seen := map[string]bool{}
+	var hits []*CompiledRule
 	for i := range rs.Rules {
 		r := &rs.Rules[i]
 		if !r.Enabled {
@@ -46,12 +46,9 @@ func Evaluate(rs *Ruleset, get Lookup) Result {
 			continue
 		}
 		res.Matched = append(res.Matched, r.ID)
+		hits = append(hits, r)
 		if decision == "" || severity[r.Then.Decision] > severity[decision] {
 			decision = r.Then.Decision
-		}
-		if !seen[r.Then.Reason] {
-			seen[r.Then.Reason] = true
-			res.Reasons = append(res.Reasons, r.Then.Reason)
 		}
 		if r.Then.Decision == Decline && r.Then.Freeze {
 			res.Freeze = true
@@ -66,11 +63,17 @@ func Evaluate(rs *Ruleset, get Lookup) Result {
 		return res
 	}
 	res.Decision = decision
+	// Organiser clarification (10 Dec): reason_codes holds the reasons of the
+	// matched rules whose decision is the winning decision only, in
+	// evaluation order, de-duplicated; NONE only when it is the sole reason.
+	seen := map[string]bool{}
 	var out []string
-	for _, r := range res.Reasons {
-		if r != "NONE" {
-			out = append(out, r)
+	for _, r := range hits {
+		if r.Then.Decision != decision || r.Then.Reason == "NONE" || seen[r.Then.Reason] {
+			continue
 		}
+		seen[r.Then.Reason] = true
+		out = append(out, r.Then.Reason)
 	}
 	if len(out) == 0 {
 		out = []string{"NONE"}

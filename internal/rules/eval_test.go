@@ -93,7 +93,8 @@ func TestEvaluateOrderAndCombine(t *testing.T) {
 		}
 	}
 	res := Evaluate(rs, facts(nil))
-	want := Result{Decision: "DECLINE", Reasons: []string{"MULE_ACTIVITY", "ACCOUNT_TAKEOVER"}, Matched: []string{"a", "b", "d"}, Freeze: true}
+	// Organiser clarification: only the winning decision's rules give reasons (b is HOLD).
+	want := Result{Decision: "DECLINE", Reasons: []string{"ACCOUNT_TAKEOVER"}, Matched: []string{"a", "b", "d"}, Freeze: true}
 	if !reflect.DeepEqual(res, want) {
 		t.Fatalf("got %+v", res)
 	}
