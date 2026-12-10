@@ -102,6 +102,7 @@ var cxReplacers = []struct {
 	{regexp.MustCompile(`\b(?:city|town)\s+or\s+district\b|\bdistrict\s+or\s+city\b`), "city_or_district"},
 	{regexp.MustCompile(`\(\s*both\s+ends\s+(?:of\s+the\s+window\s+)?(?:are\s+)?included\s*\)|,?\s*both\s+ends\s+(?:of\s+the\s+window\s+)?(?:are\s+)?included\b`), " "},
 	{regexp.MustCompile(`\bup\s+to\s+and\s+including\b`), "including"},
+	{regexp.MustCompile(`,?\s+and\s+(counting|including|this\s+(?:one|payment|event|transfer)\s+(?:itself|too|as\s+well|included))\b`), " , $1"},
 	{regexp.MustCompile(`\b(?:in|within|from)\s+the\s+(18-25|26-35|36-45|46-59|60\+)\s+(?:age\s+)?(?:band|group|bracket|range)\b`), "aged $1"},
 	{regexp.MustCompile(`\b(?:in|within|from)\s+the\s+(?:age\s+)?(?:band|group|bracket|range)\s+(18-25|26-35|36-45|46-59|60\+)`), "aged $1"},
 	{regexp.MustCompile(`\b(?:in|within)\s+the\s+60\s+or\s+(?:more|older|over|above)\s+age\s+(?:band|group|bracket)\b`), "aged 60+"},
@@ -139,8 +140,10 @@ var cxReplacers2 = []struct {
 	re  *regexp.Regexp
 	rep string
 }{
-	{regexp.MustCompile(`\btransfers?\s+(?:or|and|and/or)\s+(?:an?\s+|the\s+)?cashouts?\b|\bcashouts?\s+(?:or|and|and/or)\s+(?:an?\s+|the\s+)?transfers?\b`), "transfersorcashouts"},
-	{regexp.MustCompile(`\btransfers?\s+(?:or|and|and/or)\s+(?:an?\s+|the\s+)?logins?\b|\blogins?\s+(?:or|and|and/or)\s+(?:an?\s+|the\s+)?transfers?\b`), "transfersorlogins"},
+	{regexp.MustCompile(`\btransfers?\s+(?:or|and|and/or)\s+(?:an?\s+|the\s+)?cashouts?\b`), "transfersorcashouts"},
+	{regexp.MustCompile(`\bcashouts?\s+(?:or|and|and/or)\s+(?:an?\s+|the\s+)?transfers?\b`), "cashoutsortransfers"},
+	{regexp.MustCompile(`\btransfers?\s+(?:or|and|and/or)\s+(?:an?\s+|the\s+)?logins?\b`), "transfersorlogins"},
+	{regexp.MustCompile(`\blogins?\s+(?:or|and|and/or)\s+(?:an?\s+|the\s+)?transfers?\b`), "loginsortransfers"},
 	{regexp.MustCompile(`\bor\s+(?:more|greater|higher|above|over|bigger|larger)\b`), "or_more"},
 	{regexp.MustCompile(`\bor\s+(?:less|fewer|lower|below|under|smaller)\b`), "or_less"},
 	{regexp.MustCompile(`\bmissing\s+or\s+null\b|\bnull\s+or\s+missing\b|\babsent\s+or\s+null\b`), "missing_or_null"},
@@ -219,7 +222,7 @@ func cxNormOutgoing(s string) string {
 var (
 	cxReasonRe = regexp.MustCompile(`\b(?:as|for|with\s+(?:the\s+)?reason|reason(?:\s+being)?|citing|under)\s*:?\s+(?:an?\s+)?(?:likely\s+|suspected\s+|possible\s+)?(account\s+takeover|mule\s+activity|social\s+engineering\s+scam|card\s+testing|dormant\s+reactivation)\b|\b(?:with|for|giving|citing|and)\s+no\s+fraud_reason\b|\b(?:with|for)\s+(?:the\s+)?reason\s+none\b`)
 	cxDecRe    = regexp.MustCompile(`\b(declin(?:e|ed|es|ing)|approv(?:e|ed|es|ing|al)|hold|holds|held|holding)\b`)
-	cxFreezeRe = regexp.MustCompile(`\b(?:and\s+)?(?:also\s+)?(?:then\s+)?freez(?:e|es|ing)\s+(?:the|their|this|its|the\s+customer's|that)\s+account\b|\b(?:and\s+)?(?:the|their|this)\s+account\s+(?:should\s+be\s+|must\s+be\s+|is\s+|gets\s+|will\s+be\s+)?frozen\b|\b(?:and\s+)?freeze\s+it\b`)
+	cxFreezeRe = regexp.MustCompile(`\b(?:and\s+)?(?:also\s+)?(?:then\s+)?(?:(?:do\s+not\s+forget|remember|make\s+sure|be\s+sure)\s+to\s+)?freez(?:e|es|ing)\s+(?:the|their|this|its|the\s+customer's|that)\s+account\b|\b(?:and\s+)?(?:the|their|this)\s+account\s+(?:should\s+be\s+|must\s+be\s+|is\s+|gets\s+|will\s+be\s+)?frozen\b|\b(?:and\s+)?freeze\s+it\b`)
 	cxStopRe   = regexp.MustCompile(`(?:\b(?:once|if|when|after)\s+(?:that|this|it|the\s+rule|this\s+rule|the\s+condition)\s+(?:matches|fires|applies|hits|has\s+matched|is\s+true|holds|triggers)\s*,?\s*(?:then\s+)?)?\b(?:do\s+not|never|you\s+should\s+not|should\s+not)\s+(?:check|evaluate|look\s+at|consider|run|apply)\s+any\s+(?:further|more|other|later|subsequent|remaining)\s+rules?\b|\bcheck\s+no\s+(?:further|more|other)\s+rules\b|\bno\s+(?:further|more|other)\s+rules\s+(?:are|should\s+be|get)\s+checked\b`)
 	cxKeepRe   = regexp.MustCompile(`(?:\b(?:once|if|when|after)\s+(?:that|this|it|the\s+rule|this\s+rule)\s+(?:matches|fires|applies|hits|has\s+matched|is\s+true|triggers)\s*,?\s*(?:then\s+)?)?\b(?:keep|continue|carry\s+on|go\s+on)\s+(?:checking|evaluating|with|to\s+check)\s+(?:the\s+)?(?:rest|remaining\s+rules|other\s+rules|later\s+rules|next\s+rules)(?:\s+of\s+the\s+rules)?\b`)
 )
@@ -418,9 +421,9 @@ func cxSplitOutcome(s string) (Then, bool, string, error) {
 }
 
 var (
-	cxLeadRe  = regexp.MustCompile(`^(?:\s|,|;|\.|:)*(?:(?:and|then|so|but|also|only|just|otherwise|the\s+rule\s+is|this\s+rule|(?:once|when|after|if)\s+(?:that|this|it)\s+(?:matches|fires|applies))\b(?:\s|,|;|:)*)*(?:(?:if|when|whenever|where|in\s+case|in\s+the\s+case\s+that|provided(?:\s+that)?|as\s+long\s+as|for\s+(?:any|an|every)\s+event\s+(?:where|in\s+which)|any\s+time|each\s+time|every\s+time)\b)?`)
-	cxTrailRe = regexp.MustCompile(`(?:\s|,|;|\.|:|\bthen\b|\bso\b|\band\b|\bplease\b|\bfor\s+(?:the\s+)?analysts?(?:\s+to\s+review)?\b|\bfor\s+(?:manual\s+)?review\b|\b(?:it|this(?:\s+one)?|the\s+(?:event|transaction|payment|transfer))\s+(?:should|must|will|is\s+to)\s+be\b|\b(?:you|we)\s+(?:should|must)\b|\bshould\b|\bmust\b|\b(?:put|place)\s+it(?:\s+on)?\b|\bwe\b|\byou\b)+$`)
-	cxFillRe  = regexp.MustCompile(`^(?:\s|,|;|\.|:|\b(?:and|then|also|so|it|for|the|analysts?|review|to|be|should|must|is|once|that|this|matches|please|finally|plus|too|as|well|one|on|put|place|we|you|manual|event)\b)*$`)
+	cxLeadRe  = regexp.MustCompile(`^(?:\s|,|;|\.|:)*(?:(?:and|then|so|but|also|only|just|otherwise|after\s+that|after\s+this|afterwards|the\s+rule\s+is|this\s+rule|(?:once|when|after|if)\s+(?:that|this|it)\s+(?:matches|fires|applies))\b(?:\s|,|;|:)*)*(?:(?:if|when|whenever|where|in\s+case|in\s+the\s+case\s+that|provided(?:\s+that)?|as\s+long\s+as|for\s+(?:any|an|every)\s+event\s+(?:where|in\s+which)|any\s+time|each\s+time|every\s+time)\b)?`)
+	cxTrailRe = regexp.MustCompile(`(?:\s|,|;|\.|:|\bafter\s+(?:that|this(?:\s+one)?|it)\b|\bafterwards\b|\b(?:when|if|once|where)\s+(?:all\s+|both\s+|each\s+)?(?:three|two|four|five|both|these|those|all|they|them|of\s+these|of\s+them|all\s+of\s+(?:them|these|those)|this|that|it|the\s+(?:above|conditions|things))(?:\s+(?:things|conditions))?\s+(?:hold|holds|are\s+true|is\s+true|come\s+together|apply|applies|match|matches|are\s+met|is\s+met|happen|occur)\b|\bthen\b|\bso\b|\band\b|\bplease\b|\bfor\s+(?:the\s+)?analysts?(?:\s+to\s+review)?\b|\bfor\s+(?:manual\s+)?review\b|\b(?:it|this(?:\s+one)?|the\s+(?:event|transaction|payment|transfer))\s+(?:should|must|will|is\s+to)\s+be\b|\b(?:you|we)\s+(?:should|must)\b|\bshould\b|\bmust\b|\b(?:put|place)\s+it(?:\s+on)?\b|\bwe\b|\byou\b)+$`)
+	cxFillRe  = regexp.MustCompile(`^(?:\s|,|;|\.|:|\b(?:and|then|also|so|it|for|the|analysts?|review|to|be|should|must|is|once|that|this|matches|please|finally|plus|too|as|well|one|on|put|place|we|you|manual|event|after|afterwards|rule|next|in|any|case)\b)*$`)
 )
 
 func cxCleanPiece(p string) string {

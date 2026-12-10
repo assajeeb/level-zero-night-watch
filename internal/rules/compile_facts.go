@@ -22,8 +22,8 @@ func cxRe(s string) *regexp.Regexp { return regexp.MustCompile(s) }
 
 var (
 	cxRxOut   = cxRe(`\boutgoingpayments?\b`)
-	cxRxTC    = cxRe(`\btransfersorcashouts\b`)
-	cxRxTL    = cxRe(`\btransfersorlogins\b`)
+	cxRxTC    = cxRe(`\btransfersorcashouts\b|\bcashoutsortransfers\b`)
+	cxRxTL    = cxRe(`\btransfersorlogins\b|\bloginsortransfers\b`)
 	cxRxTR    = cxRe(`\btransfers?\b|\btransferred\b`)
 	cxRxCO    = cxRe(`\bcashouts?\b|\bcashed\s+out\b`)
 	cxRxCARD  = cxRe(`\bcard\s+(?:payments?|transactions?|purchases?|txns?|spends?|uses?)\b|\b(?:payments?|purchases?|transactions?|spends?)\s+(?:made\s+)?(?:with|on|using|by|from)\s+(?:the\s+same\s+|this\s+|that\s+|the\s+|their\s+)?card\b|\bpaid\s+(?:with|by)\s+(?:the\s+same\s+|this\s+|the\s+)?card\b|\bused\s+(?:the\s+same\s+|this\s+|the\s+)?card\b|\bcard\s+(?:was|has\s+been)\s+used\b`)
@@ -35,20 +35,20 @@ var (
 	cxRxSIM   = cxRe(`\bsim\b`)
 	cxRxRESET = cxRe(`\bpassword\b|\breset\b`)
 	cxRxBEN   = cxRe(`\bbeneficiary\b|\b(?:added|saved)\s+(?:this|the|that)\s+payee\b`)
-	cxRxNEWP  = cxRe(`\bnever\s+(?:been\s+)?(?:paid|sent)\b|\bnew\s+payees?\b|\bfirst[\s_]seen\b|\bnot\s+(?:yet\s+)?paid\b|\bfirst\s+time\b|\bpayees?\s+(?:that\s+|who\s+)?(?:are|were|is|was)\s+new\b|\bunknown\s+payees?\b|\bnever\s+paid\b`)
+	cxRxNEWP  = cxRe(`\bno\s+first\b|\bfirst[\s_-]paid\s+date\b|\bnever\s+been\s+paid\b|\bnever\s+(?:been\s+)?(?:paid|sent)\b|\bnew\s+payees?\b|\bfirst[\s_]seen\b|\bnot\s+(?:yet\s+)?paid\b|\bfirst\s+time\b|\bpayees?\s+(?:that\s+|who\s+)?(?:are|were|is|was)\s+new\b|\bunknown\s+payees?\b|\bnever\s+paid\b`)
 
 	cxRxMINS   = cxRe(`\bminutes?\s+ago\b|\bminutes?\s+(?:have\s+|had\s+|has\s+)?(?:passed|elapsed|gone\s+by)\b|\bminutes?\s+since\b|\bsince\s+(?:the|their|its|this|his|her|a)\b|\bminutes?\s+(?:after|from)\s+(?:the|their)\b|\bhow\s+long\s+ago\b|\bhow\s+many\s+minutes\b|\bwhole\s+minutes\b|\bago\b`)
 	cxRxMAX    = cxRe(`\b(?:largest|biggest|highest|maximum|max|greatest|most\s+expensive|single\s+largest)\b`)
 	cxRxSUM    = cxRe(`\b(?:total|totals|totalled|totaled|sum|summed|added\s+up|add\s+up|adds\s+up|altogether|combined|in\s+all|worth)\b`)
 	cxRxDIST   = cxRe(`\b(?:different|distinct|separate|unique)\b`)
-	cxRxCOUNT  = cxRe(`\bnumber\s+of\b|\bhow\s+many\b|\btimes\b|\bcount\b|\bVAL\s+(?:\w+\s+)?(?:outgoingpayments?|transfers?|cashouts?|card|bill|bills|logins?|payments?|failed|transfersorcashouts|transfersorlogins|attempts?)\b`)
+	cxRxCOUNT  = cxRe(`\bnumber\s+of\b|\bhow\s+many\b|\btimes\b|\bcount\b|\bVAL\s+(?:\w+\s+)?(?:outgoingpayments?|transfers?|cashouts?|card|bill|bills|logins?|payments?|failed|transfersorcashouts|transfersorlogins|cashoutsortransfers|loginsortransfers|attempts?)\b`)
 	cxRxTAKA   = cxRe(`\bVAL\s+(?:taka|tk|bdt)\b`)
-	cxRxRECENT = cxRe(`\b(?:last|latest|previous|most\s+recent|prior|earlier|preceding|before)\b`)
+	cxRxRECENT = cxRe(`\b(?:last|latest|previous|most\s+recent(?:ly)?|recently|prior|earlier|preceding|before)\b`)
 	cxRxMEMO   = cxRe(`\bmemos?\b|\bnotes?\b`)
-	cxRxMETH   = cxRe(`\bmethod\b|\bhow\b.*\breset\b|\breset\b.*\b(?:by|via|through|using|with)\b`)
-	cxRxNEWD   = cxRe(`\bnew\s+device\b|\bdevice\s+(?:they|the\s+customer|it)\s+(?:moved|changed|switched)\s+to\b|\bdevice\s+after\b`)
+	cxRxMETH   = cxRe(`\bmethod\b|\bway\b|\bmeans\b|\bhow\b.*\breset\b|\breset\b.*\b(?:by|via|through|using|with)\b`)
+	cxRxNEWD   = cxRe(`\bnew\s+device\b|\bdevice\s+(?:that\s+)?(?:they|the\s+customer|it|he|she)\s+(?:\w+\s+){0,2}(?:moved|changed|switched)\s+(?:over\s+)?to\b|\bdevice\s+after\b`)
 
-	cxRxIncl = cxRe(`\b(?:including|counting|plus|together\s+with|along\s+with|as\s+well\s+as|inclusive\s+of)\s+(?:this|the\s+current|the\s+present)\b|\b(?:this|the\s+current)\s+(?:one|event|transfer|payment|transaction|cashout)\s+(?:itself\s+)?(?:also\s+|too\s+)?(?:counts?|included|is\s+counted|is\s+included|being\s+counted|counted)\b|\b(?:and|with)\s+this\s+one\s+(?:included|too|as\s+well)\b|\bcounting\s+it\b|\bincluding\s+it\b`)
+	cxRxIncl = cxRe(`\bthis\s+(?:one|payment|event|transfer)\s+itself\b|\b(?:this|current)\s+(?:one|event|transfer|payment|transaction|cashout)\s+(?:\w+\s+)?(?:added|included|as\s+well|too|also|counted|counting|counts?)\b|\bwith\s+(?:this|the\s+current)\s+(?:one|event|transfer|payment|transaction|cashout)\s+(?:added|included|counted)\b|\b(?:including|counting|plus|together\s+with|along\s+with|as\s+well\s+as|inclusive\s+of)\s+(?:this|the\s+current|the\s+present)\b|\b(?:this|the\s+current)\s+(?:one|event|transfer|payment|transaction|cashout)\s+(?:itself\s+)?(?:also\s+|too\s+)?(?:counts?|included|is\s+counted|is\s+included|being\s+counted|counted)\b|\b(?:and|with)\s+this\s+one\s+(?:included|too|as\s+well)\b|\bcounting\s+it\b|\bincluding\s+it\b`)
 	cxRxExcl = cxRe(`\b(?:not\s+counting|excluding|not\s+including|without(?:\s+counting)?|other\s+than|apart\s+from|besides|but\s+not|leaving\s+out)\s+(?:this|the\s+current|the\s+present|it)\b|\b(?:this|the\s+current)\s+(?:one|event|transfer|payment|transaction|cashout)\s+(?:itself\s+)?(?:does\s+not|is\s+not|did\s+not|not|never)\s+(?:count|counted|included|being\s+counted)\b`)
 
 	cxRxKeySame = cxRe(`\b(?:same|this|that|the\s+same)\s+(payee(?:'s)?\s+account|payee|recipient|beneficiary|counterparty|receiving\s+account|account|customer|card|device|person|user)\b`)
@@ -428,6 +428,14 @@ func cxFact(desc []string, w int, filter *cxFilter, val any, op string) string {
 	s := " " + strings.Join(desc, " ") + " "
 	if cxRxUndef.MatchString(s) {
 		return ""
+	}
+	if op == "is_missing" && w < 0 && filter == nil {
+		switch {
+		case cxRxSIM.MatchString(s):
+			return "f.mins_since_sim_swap"
+		case cxRxDEVCH.MatchString(s) && !cxRxNEWD.MatchString(s):
+			return "f.mins_since_device_change"
+		}
 	}
 	if f, ok := cxFeature(s, w, filter); ok {
 		return f

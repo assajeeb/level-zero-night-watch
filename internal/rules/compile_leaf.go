@@ -36,7 +36,7 @@ var cxKindWords = map[string]bool{
 	"transfers": true, "transfer": true, "cashouts": true, "cashout": true, "outgoingpayments": true,
 	"logins": true, "login": true, "payments": true, "payment": true, "failed": true, "different": true,
 	"distinct": true, "card": true, "bill": true, "bills": true, "transfersorcashouts": true, "transfersorlogins": true,
-	"accounts": true, "agents": true, "devices": true, "customers": true, "people": true, "senders": true, "payers": true,
+	"cashoutsortransfers": true, "loginsortransfers": true, "accounts": true, "agents": true, "devices": true, "customers": true, "people": true, "senders": true, "payers": true,
 	"successful": true, "unsuccessful": true, "logged": true, "made": true, "sent": true, "worth": true, "in": true,
 	"of": true, "outgoing": true, "more": true, "attempts": true,
 }
@@ -233,6 +233,8 @@ var cxComboTypes = map[string][]string{
 	"outgoingpayments":    {"TRANSFER", "MFS_CASHOUT", "CARD_TXN", "BILL_PAY"},
 	"transfersorcashouts": {"TRANSFER", "MFS_CASHOUT"},
 	"transfersorlogins":   {"TRANSFER", "LOGIN"},
+	"cashoutsortransfers": {"MFS_CASHOUT", "TRANSFER"},
+	"loginsortransfers":   {"LOGIN", "TRANSFER"},
 }
 
 // parseListElem parses one list element; a collapsed kind phrase expands to
@@ -382,7 +384,7 @@ func (p *cxParser) exIn(t []string) []cxCand {
 		if k > 0 && (t[k-1] == "is" || t[k-1] == "are" || t[k-1] == "was" || t[k-1] == "equals") {
 			a = k - 1
 		} else if !(k > 1 && t[k-1] == "not" && t[k-2] == "is") {
-			if op == "in" && !(k > 0 && t[k-1] == "be") {
+			if op == "in" && !(k > 0 && (t[k-1] == "be" || t[k-1] == "from" || t[k-1] == "in" || t[k-1] == "by" || t[k-1] == "to" || t[k-1] == "at")) {
 				continue
 			}
 		}
@@ -407,6 +409,7 @@ var cxNeqPh = [][]string{
 	{"is", "anything", "other", "than"}, {"is", "other", "than"}, {"does", "not", "equal"},
 	{"is", "different", "from"}, {"is", "different", "to"}, {"not", "equal", "to"}, {"is", "unequal", "to"},
 	{"is", "some", "value", "other", "than"}, {"is", "a", "value", "other", "than"},
+	{"is", "not"}, {"was", "not"}, {"are", "not"},
 }
 
 var cxEqPh = [][]string{
@@ -595,6 +598,9 @@ func (p *cxParser) leaf2(t []string) (Cond, bool) {
 	if len(t) == 0 || len(t) > 80 {
 		return Cond{}, false
 	}
+	if c, ok := p.typeAlternatives(t); ok {
+		return c, true
+	}
 	// quick structural rejects
 	for _, w := range t {
 		if w == "either" || w == "neither" || w == "nor" || w == ";" || w == "emptyall" || w == "emptyany" || w == "." {
@@ -689,7 +695,7 @@ func cxDescOK(d []string) bool {
 
 func (p *cxParser) finish(c cxCand) (Cond, bool) {
 	desc, w := cxWindow(c.desc)
-	if !cxDescOK(desc) {
+	if !cxDescOK(desc) || cxHasBareNot(desc) {
 		return Cond{}, false
 	}
 	nonFill := 0
@@ -880,7 +886,7 @@ var (
 
 func (p *cxParser) implicitEnum(t []string) (Cond, bool) {
 	desc, w := cxWindow(t)
-	if w >= 0 || !cxDescOK(desc) {
+	if w >= 0 || !cxDescOK(desc) || cxHasBareNot(desc) {
 		return Cond{}, false
 	}
 	s := " " + strings.Join(desc, " ") + " "
@@ -890,6 +896,9 @@ func (p *cxParser) implicitEnum(t []string) (Cond, bool) {
 				return Leaf("event.type", "eq", d.val), true
 			}
 		}
+	}
+	if strings.Contains(s, " internally ") {
+		return Leaf("event.rail", "eq", "INTERNAL"), true
 	}
 	if m := cxImpRail.FindStringSubmatch(s); m != nil {
 		v := m[1] + m[2] + m[3]
@@ -920,4 +929,58 @@ func (p *cxParser) implicitEnum(t []string) (Cond, bool) {
 		return Leaf("event.verdict", "eq", v), true
 	}
 	return Cond{}, false
+}
+
+var cxTypeAltRe = regexp.MustCompile(`^(?:it|this|this\s+event|this\s+one|the\s+event|the\s+current\s+event)\s+(?:is|was)\s+(?:either\s+)?(.+)$`)
+var cxTypeAltSep = regexp.MustCompile(`\s*(?:,\s*or|,|\bor\b)\s*`)
+
+// typeAlternatives parses "it is (either) an MFS cash-out or a transfer".
+func (p *cxParser) typeAlternatives(t []string) (Cond, bool) {
+	m := cxTypeAltRe.FindStringSubmatch(strings.Join(t, " "))
+	if m == nil {
+		return Cond{}, false
+	}
+	parts := cxTypeAltSep.Split(m[1], -1)
+	if len(parts) < 2 && cxComboTypes[strings.TrimPrefix(strings.TrimPrefix(m[1], "an "), "a ")] == nil {
+		return Cond{}, false
+	}
+	var cs []Cond
+	for _, pt := range parts {
+		w := strings.Fields(pt)
+		if len(w) > 0 && (w[0] == "a" || w[0] == "an") {
+			w = w[1:]
+		}
+		ph := strings.Join(w, " ")
+		if ts, ok := cxComboTypes[ph]; ok {
+			for _, x := range ts {
+				cs = append(cs, Leaf("event.type", "eq", x))
+			}
+			continue
+		}
+		found := false
+		for _, d := range cxEnumDefs {
+			if d.cat == "etype" && strings.Join(d.words, " ") == ph {
+				cs = append(cs, Leaf("event.type", "eq", d.val))
+				found = true
+				break
+			}
+		}
+		if !found {
+			return Cond{}, false
+		}
+	}
+	return Any(cs...), true
+}
+
+// cxHasBareNot reports a negation we did not turn into an operator.
+func cxHasBareNot(d []string) bool {
+	for k, w := range d {
+		if w == "not" || w == "neither" {
+			if k+1 < len(d) && (d[k+1] == "counting" || d[k+1] == "including" || d[k+1] == "count" || d[k+1] == "counted" || d[k+1] == "included") {
+				continue
+			}
+			return true
+		}
+	}
+	return false
 }

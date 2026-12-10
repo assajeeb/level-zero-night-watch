@@ -159,6 +159,15 @@ func (p *cxParser) g2(i, j int, plain bool) (Cond, bool) {
 	if c, ok := p.introList(i, j); ok {
 		return c, true
 	}
+	// "it is not the case that <intro>: …" covers the whole intro list
+	for _, ph := range cxNotPrefixes {
+		if p.hasAt(i, j, ph) {
+			k := i + len(ph)
+			if c, ok := p.introList(k, j); ok {
+				return Not(c), true
+			}
+		}
+	}
 	// unmarked list
 	if plain {
 		if cs, ok := p.items(i, j, cxKAll, -1, true); ok && len(cs) >= 2 {
