@@ -33,6 +33,7 @@ type Session struct {
 	done      map[int64]*stored
 	givenUp   map[int64]bool
 	pending   map[int64]*pending
+	lastSeen  time.Time // wall clock of the last request (for idle eviction)
 	timer     *time.Timer
 	gapMS     int64
 

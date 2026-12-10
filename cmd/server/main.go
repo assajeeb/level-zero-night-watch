@@ -48,6 +48,13 @@ func main() {
 		}
 	}
 
+	// Nights are short; forget a night after SESSION_IDLE (default 6h) without requests.
+	idle := 6 * time.Hour
+	if v, err := time.ParseDuration(os.Getenv("SESSION_IDLE")); err == nil && v > 0 {
+		idle = v
+	}
+	go m.RunJanitor(idle, 10*time.Minute, ctx.Done())
+
 	srv := &http.Server{
 		Addr:              listenAddr(port),
 		Handler:           api.NewHandler(m),

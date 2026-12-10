@@ -96,6 +96,7 @@ func (m *Manager) Restore(logs []store.SessionLog) {
 			}
 		}
 		if ok {
+			s.lastSeen = m.now()
 			s.sink = m.sink
 			m.mu.Lock()
 			m.sessions[l.SessionID] = s
@@ -122,6 +123,7 @@ type stored struct {
 // submit places the event in its night's order and waits for its answer.
 func (s *Session) submit(p *Parsed) Reply {
 	s.mu.Lock()
+	s.lastSeen = s.now()
 	if code := s.accountCheckLocked(p); code != "" {
 		s.mu.Unlock()
 		return errReply(400, code)
@@ -271,4 +273,40 @@ func (s *Session) accountCheckLocked(p *Parsed) string {
 		return ErrUnknownAccount
 	}
 	return ""
+}
+
+// EvictIdle drops sessions that have had no request for longer than idle and
+// have nothing buffered. Nights are short; this bounds memory over a 48-hour
+// evaluation. Returns the number evicted.
+func (m *Manager) EvictIdle(idle time.Duration) int {
+	cutoff := m.now().Add(-idle)
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	n := 0
+	for id, s := range m.sessions {
+		s.mu.Lock()
+		drop := len(s.pending) == 0 && s.lastSeen.Before(cutoff)
+		s.mu.Unlock()
+		if drop {
+			delete(m.sessions, id)
+			n++
+		}
+	}
+	return n
+}
+
+// RunJanitor evicts idle sessions every interval until stop is closed.
+func (m *Manager) RunJanitor(idle, every time.Duration, stop <-chan struct{}) {
+	t := time.NewTicker(every)
+	defer t.Stop()
+	for {
+		select {
+		case <-stop:
+			return
+		case <-t.C:
+			if n := m.EvictIdle(idle); n > 0 {
+				log.Printf("evicted %d idle sessions", n)
+			}
+		}
+	}
 }

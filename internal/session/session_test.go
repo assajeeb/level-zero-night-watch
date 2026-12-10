@@ -172,3 +172,17 @@ func TestUnlistedFieldsIgnored(t *testing.T) {
 		t.Fatal("unlisted fields must not change the payload identity")
 	}
 }
+
+func TestEvictIdle(t *testing.T) {
+	m := NewManager(nil)
+	clock := time.Now()
+	m.now = func() time.Time { return clock }
+	m.Handle([]byte(start("E", 1500, 5, "")))
+	if m.EvictIdle(time.Hour) != 0 {
+		t.Fatal("fresh session evicted")
+	}
+	clock = clock.Add(2 * time.Hour)
+	if m.EvictIdle(time.Hour) != 1 || m.get("E") != nil {
+		t.Fatal("idle session kept")
+	}
+}

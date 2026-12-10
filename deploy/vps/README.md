@@ -5,7 +5,7 @@ The host also runs other services, so Night Watch is fully contained:
 | Piece | Where | Remove with |
 |---|---|---|
 | Binary + env + uninstall script | `/opt/nightwatch/` | `uninstall.sh` |
-| systemd unit (400 MB / 1.5 CPU cap, hardened) | `/etc/systemd/system/nightwatch.service` | `uninstall.sh` |
+| systemd unit (800 MB / 1.5 CPU cap, GOMEMLIMIT 600 MiB, hardened) | `/etc/systemd/system/nightwatch.service` | `uninstall.sh` |
 | Caddy site (imported) | `/etc/caddy/nightwatch.caddy` + one `import` line | `uninstall.sh` |
 | PostgreSQL 16 (localhost only) DB `nightwatch` | `/etc/postgresql/16/main/conf.d/nightwatch.conf` | `uninstall.sh`, then `apt purge postgresql-16 postgresql-common` |
 
